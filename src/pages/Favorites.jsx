@@ -1,18 +1,29 @@
-import { Play, Heart } from 'lucide-react';
+import { Play, Heart, Bookmark, Trash2 } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
 import { EmptyFavorites } from '../components/EmptyStates/EmptyStates';
 import WaveAnimation from '../components/UI/WaveAnimation';
+import surahsData from '../data/surahs.json';
 import { useTranslation } from '../i18n';
 
 export default function Favorites() {
   const { t, tVerses } = useTranslation();
   // استخدام selectors لتجنب re-render غير ضروري
   const favorites = usePlayerStore((state) => state.favorites);
+  const bookmarks = usePlayerStore((state) => state.bookmarks);
   const playSurah = usePlayerStore((state) => state.playSurah);
+  const playSurahAtAyah = usePlayerStore((state) => state.playSurahAtAyah);
   const currentSurah = usePlayerStore((state) => state.currentSurah);
   const toggleFavorite = usePlayerStore((state) => state.toggleFavorite);
+  const removeBookmark = usePlayerStore((state) => state.removeBookmark);
 
-  if (favorites.length === 0) {
+  const handleOpenBookmark = (bookmark) => {
+    const surah = surahsData.find((s) => s.number === bookmark.surahNumber);
+    if (surah) {
+      playSurahAtAyah(surah, bookmark.ayahNumber);
+    }
+  };
+
+  if (favorites.length === 0 && bookmarks.length === 0) {
     return (
       <div className="p-8 pb-32 animate-fadeIn">
         <h1 className="text-4xl font-bold mb-8 animate-slideDown">{t('المفضلة')}</h1>
@@ -22,11 +33,63 @@ export default function Favorites() {
   }
 
   return (
-    <div className="p-8 pb-32 animate-fadeIn">
+    <div className="p-8 pb-32 animate-fadeIn space-y-10">
+      {/* العلامات المرجعية للآيات */}
+      {bookmarks.length > 0 && (
+        <section>
+          <div className="mb-6 animate-slideDown">
+            <h2 className="text-2xl font-bold mb-1 flex items-center gap-2">
+              <Bookmark size={24} className="text-spotify-green" />
+              <span>{t('العلامات المرجعية')}</span>
+            </h2>
+            <p className="text-gray-400 text-sm">
+              {bookmarks.length} {t('آية محفوظة')}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {bookmarks.map((bookmark) => (
+              <div
+                key={bookmark.id}
+                onClick={() => handleOpenBookmark(bookmark)}
+                className="bg-spotify-lightGray hover:bg-gray-700/80 border border-spotify-green/20 hover:border-spotify-green/50 rounded-xl p-4 cursor-pointer transition-all flex items-start justify-between gap-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-spotify-green/20 text-spotify-green text-xs font-bold">
+                      {bookmark.surahName} • {t('الآية')} {bookmark.ayahNumber}
+                    </span>
+                  </div>
+                  {bookmark.ayahText && (
+                    <p className="font-arabic text-lg text-gray-100 leading-relaxed line-clamp-2">
+                      {bookmark.ayahText}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeBookmark(bookmark.id);
+                  }}
+                  className="p-2 text-gray-400 hover:text-red-400 hover:bg-red-500/20 rounded-lg transition-colors flex-shrink-0"
+                  aria-label={t('إزالة العلامة المرجعية')}
+                  title={t('إزالة العلامة المرجعية')}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* السور المفضلة */}
+      {favorites.length > 0 && (
+      <section>
       {/* Header */}
       <div className="mb-8 animate-slideDown">
         <h1 className="text-4xl font-bold mb-2">{t('المفضلة')}</h1>
-        <p className="text-gray-400">{favorites.length} سورة</p>
+        <p className="text-gray-400">{favorites.length} {t('سورة')}</p>
       </div>
 
       {/* Favorites Grid */}
@@ -120,6 +183,8 @@ export default function Favorites() {
           );
         })}
       </div>
+      </section>
+      )}
     </div>
   );
 }

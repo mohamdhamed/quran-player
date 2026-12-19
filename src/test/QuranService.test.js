@@ -17,6 +17,7 @@ describe('QuranService', () => {
       'getReciters',
       'getReciterById',
       'getSurahText',
+      'getSurahTafsir',
       'getSurahInfo',
       'getTimings',
       'findCurrentAyah',

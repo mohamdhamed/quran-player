@@ -10,8 +10,8 @@ import { ApiError, ErrorCodes } from '../../utils/ApiError';
 
 const ALQURAN_API = 'https://api.alquran.cloud/v1';
 
-// Cache للقرآن الكامل
-let fullQuranCache = null;
+// Cache للفهرس المطبّع للقرآن الكامل (يتبني مرة واحدة بس)
+let indexedQuranCache = null;
 
 export class SearchProvider {
     constructor() {
@@ -26,46 +26,42 @@ export class SearchProvider {
      */
     async search(query, language = 'ar') {
         try {
+            const searchTerm = query.trim();
+            if (!searchTerm) return [];
+
             // تحقق من الـ cache
-            const cacheKey = `${query}-${language}`;
+            const cacheKey = `${searchTerm}-${language}`;
             if (this._searchCache.has(cacheKey)) {
                 return this._searchCache.get(cacheKey);
             }
 
-            // تحميل القرآن الكامل إذا لم يكن محملاً
-            if (!fullQuranCache) {
+            // تحميل وبناء الفهرس المطبّع مرة واحدة
+            if (!indexedQuranCache) {
                 await this._loadFullQuran();
             }
 
-            const searchTerm = query.trim();
             const normalizedSearch = this._normalizeText(searchTerm);
+            if (!normalizedSearch) return [];
+
             const results = [];
+            for (let i = 0; i < indexedQuranCache.length; i++) {
+                const entry = indexedQuranCache[i];
+                if (entry.normalized.includes(normalizedSearch)) {
+                    results.push({
+                        surahNumber: entry.surahNumber,
+                        surahName: entry.surahName,
+                        surahNameEn: entry.surahNameEn,
+                        ayahNumber: entry.ayahNumber,
+                        ayahText: entry.ayahText,
+                        fullAyahNumber: entry.fullAyahNumber,
+                        revelationType: entry.revelationType
+                    });
+                    if (results.length >= 50) break;
+                }
+            }
 
-            fullQuranCache.forEach(surah => {
-                if (!surah.ayahs || surah.ayahs.length === 0) return;
-
-                surah.ayahs.forEach(ayah => {
-                    const normalizedAyah = this._normalizeText(ayah.text);
-
-                    if (normalizedAyah.includes(normalizedSearch)) {
-                        results.push({
-                            surahNumber: surah.number,
-                            surahName: surah.name,
-                            surahNameEn: surah.englishName,
-                            ayahNumber: ayah.numberInSurah,
-                            ayahText: ayah.text,
-                            fullAyahNumber: ayah.number,
-                            revelationType: surah.revelationType
-                        });
-                    }
-                });
-            });
-
-            // تخزين النتائج (أول 50 فقط)
-            const limitedResults = results.slice(0, 50);
-            this._searchCache.set(cacheKey, limitedResults);
-
-            return limitedResults;
+            this._searchCache.set(cacheKey, results);
+            return results;
         } catch (error) {
             errorHandler.handle(
                 new ApiError(error.message, ErrorCodes.SEARCH_ERROR, error, { query })
@@ -87,7 +83,7 @@ export class SearchProvider {
     getCacheInfo() {
         return {
             searches: this._searchCache.size,
-            fullQuranLoaded: fullQuranCache !== null
+            fullQuranLoaded: indexedQuranCache !== null
         };
     }
 
@@ -96,16 +92,33 @@ export class SearchProvider {
     // ═══════════════════════════════════════════════════════════════
 
     /**
-     * تحميل القرآن الكامل
+     * تحميل القرآن الإملائي وبناء فهرس مطبّع مرة واحدة
+     * استخدام quran-simple-clean بيحل مشاكل الرسم العثماني (زي الصلاة vs الصلوة)
      * @private
      */
     async _loadFullQuran() {
         try {
-            const response = await fetch(`${ALQURAN_API}/quran/quran-uthmani`);
+            const response = await fetch(`${ALQURAN_API}/quran/quran-simple-clean`);
             const data = await response.json();
 
             if (data.code === 200) {
-                fullQuranCache = data.data.surahs;
+                const indexed = [];
+                for (const surah of data.data.surahs) {
+                    if (!surah.ayahs || surah.ayahs.length === 0) continue;
+                    for (const ayah of surah.ayahs) {
+                        indexed.push({
+                            surahNumber: surah.number,
+                            surahName: surah.name,
+                            surahNameEn: surah.englishName,
+                            ayahNumber: ayah.numberInSurah,
+                            ayahText: ayah.text,
+                            fullAyahNumber: ayah.number,
+                            revelationType: surah.revelationType,
+                            normalized: this._normalizeText(ayah.text)
+                        });
+                    }
+                }
+                indexedQuranCache = indexed;
             } else {
                 throw new Error('Failed to load Quran');
             }
@@ -121,14 +134,13 @@ export class SearchProvider {
      */
     _normalizeText(text) {
         return text
-            .replace(/[\u064B-\u065F]/g, '') // Remove Arabic diacritics
+            .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // إزالة التشكيل والألف الخنجرية والتطويل
             .replace(/[ًٌٍَُِّْ]/g, '')
-            .replace(/[\u0670]/g, '') // Remove alef superscript
-            .replace(/ٱ/g, 'ا') // Replace alef wasla
-            .replace(/أ|إ|آ/g, 'ا') // Normalize alef forms
-            .replace(/ى/g, 'ي') // Normalize alef maqsura
-            .replace(/ة/g, 'ه') // Normalize taa marboota
-            .replace(/\uFEFF/g, '') // Remove zero-width no-break space
+            .replace(/ٱ/g, 'ا') // ألف الوصل
+            .replace(/أ|إ|آ/g, 'ا') // توحيد الألف
+            .replace(/ى/g, 'ي') // توحيد الألف المقصورة
+            .replace(/ة/g, 'ه') // توحيد التاء المربوطة
+            .replace(/\uFEFF/g, '')
             .replace(/\s+/g, ' ')
             .trim();
     }

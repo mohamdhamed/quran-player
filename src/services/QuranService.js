@@ -104,6 +104,16 @@ class QuranService {
     }
 
     /**
+     * الحصول على التفسير الميسر للسورة
+     * @param {number} surahNumber - رقم السورة (1-114)
+     * @param {string} [edition] - طبعة التفسير
+     * @returns {Promise<Array>} آيات التفسير
+     */
+    async getSurahTafsir(surahNumber, edition) {
+        return this._text.getSurahTafsir(surahNumber, edition);
+    }
+
+    /**
      * الحصول على معلومات السورة
      * @param {number} surahNumber - رقم السورة (1-114)
      * @returns {Promise<Object>} معلومات السورة

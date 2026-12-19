@@ -30,6 +30,9 @@ export const usePlayerStore = create(
       duration: 0,
       repeatMode: 'none', // 'none' | 'one' | 'all'
       playbackSpeed: 1, // 0.5 - 2
+      pendingAyahJump: null, // { surahNumber, ayahNumber } للقفز لآية محددة من البحث أو العلامات
+      sleepTimerMode: 'off', // 'off' | 'minutes' | 'end_of_surah'
+      sleepTimerEndsAt: null,
 
       // Player Actions
       setCurrentSurah: (surah) => set({ currentSurah: surah }),
@@ -66,9 +69,57 @@ export const usePlayerStore = create(
           ...(isDifferent ? { currentTime: 0, savedTime: 0, duration: 0 } : {})
         });
       },
+
+      playSurahAtAyah: (surah, ayahNumber) => {
+        const { recentlyPlayed, currentSurah } = get();
+        const isDifferent = currentSurah?.number !== surah.number;
+        const updated = [surah, ...recentlyPlayed.filter(s => s.number !== surah.number)].slice(0, 20);
+
+        set({
+          currentSurah: surah,
+          isPlaying: true,
+          recentlyPlayed: updated,
+          pendingAyahJump: { surahNumber: surah.number, ayahNumber },
+          ...(isDifferent ? { currentTime: 0, savedTime: 0, duration: 0 } : {})
+        });
+      },
+
+      clearPendingAyahJump: () => set({ pendingAyahJump: null }),
+
+      setSleepTimerMinutes: (minutes) => {
+        if (!minutes || minutes <= 0) {
+          set({ sleepTimerMode: 'off', sleepTimerEndsAt: null });
+          return;
+        }
+        set({
+          sleepTimerMode: 'minutes',
+          sleepTimerEndsAt: Date.now() + minutes * 60 * 1000
+        });
+      },
+
+      setSleepTimerEndOfSurah: () => set({
+        sleepTimerMode: 'end_of_surah',
+        sleepTimerEndsAt: null
+      }),
+
+      clearSleepTimer: () => set({
+        sleepTimerMode: 'off',
+        sleepTimerEndsAt: null
+      }),
       
       nextSurah: ({ auto = false } = {}) => {
-        const { queue, currentSurah, repeatMode, autoplay, recentlyPlayed } = get();
+        const { queue, currentSurah, repeatMode, autoplay, recentlyPlayed, sleepTimerMode } = get();
+
+        if (auto && sleepTimerMode === 'end_of_surah') {
+          set({
+            isPlaying: false,
+            currentTime: 0,
+            savedTime: 0,
+            sleepTimerMode: 'off',
+            sleepTimerEndsAt: null
+          });
+          return;
+        }
         
         if (repeatMode === 'one') {
           // إعادة تشغيل السورة الحالية من البداية فعلياً
@@ -282,7 +333,46 @@ export const usePlayerStore = create(
       },
 
       // ==========================================
-      // 5. SETTINGS - الإعدادات
+      // 5. BOOKMARKS - العلامات المرجعية للآيات
+      // ==========================================
+      bookmarks: [], // Array of { id, surahNumber, surahName, ayahNumber, ayahText, createdAt }
+
+      toggleBookmark: ({ surahNumber, surahName, ayahNumber, ayahText = '' }) => {
+        const id = `${surahNumber}:${ayahNumber}`;
+        const { bookmarks } = get();
+        const exists = bookmarks.some((b) => b.id === id);
+
+        if (exists) {
+          set({ bookmarks: bookmarks.filter((b) => b.id !== id) });
+        } else {
+          set({
+            bookmarks: [
+              {
+                id,
+                surahNumber: Number(surahNumber),
+                surahName,
+                ayahNumber: Number(ayahNumber),
+                ayahText,
+                createdAt: new Date().toISOString()
+              },
+              ...bookmarks
+            ]
+          });
+        }
+      },
+
+      removeBookmark: (id) => {
+        const { bookmarks } = get();
+        set({ bookmarks: bookmarks.filter((b) => b.id !== id) });
+      },
+
+      isBookmarked: (surahNumber, ayahNumber) => {
+        const id = `${surahNumber}:${ayahNumber}`;
+        return get().bookmarks.some((b) => b.id === id);
+      },
+
+      // ==========================================
+      // 6. SETTINGS - الإعدادات
       // ==========================================
       theme: 'dark',
       language: 'ar',
@@ -306,6 +396,7 @@ export const usePlayerStore = create(
         autoplay: state.autoplay,
         downloadOnCellular: state.downloadOnCellular,
         favorites: state.favorites,
+        bookmarks: state.bookmarks,
         recentlyPlayed: state.recentlyPlayed,
         playlists: state.playlists,
         theme: state.theme,

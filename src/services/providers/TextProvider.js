@@ -12,6 +12,7 @@ const API_BASE = 'https://api.alquran.cloud/v1';
 export class TextProvider {
     constructor() {
         this._surahInfoCache = new Map();
+        this._tafsirCache = new Map();
     }
 
     /**
@@ -36,6 +37,36 @@ export class TextProvider {
                 new ApiError(error.message, ErrorCodes.TEXT_LOAD_ERROR, error, { surahNumber })
             );
             return null;
+        }
+    }
+
+    /**
+     * الحصول على التفسير الميسر للسورة
+     * @param {number} surahNumber - رقم السورة (1-114)
+     * @param {string} edition - طبعة التفسير (افتراضي ar.muyassar)
+     * @returns {Promise<Array>} مصفوفة آيات التفسير
+     */
+    async getSurahTafsir(surahNumber, edition = 'ar.muyassar') {
+        const cacheKey = `${edition}:${surahNumber}`;
+        if (this._tafsirCache.has(cacheKey)) {
+            return this._tafsirCache.get(cacheKey);
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/surah/${surahNumber}/${edition}`);
+            const data = await response.json();
+
+            if (data.code === 200 && Array.isArray(data.data?.ayahs)) {
+                this._tafsirCache.set(cacheKey, data.data.ayahs);
+                return data.data.ayahs;
+            }
+
+            return [];
+        } catch (error) {
+            errorHandler.handle(
+                new ApiError(error.message, ErrorCodes.TEXT_LOAD_ERROR, error, { surahNumber, edition })
+            );
+            return [];
         }
     }
 
@@ -82,6 +113,7 @@ export class TextProvider {
      */
     clearCache() {
         this._surahInfoCache.clear();
+        this._tafsirCache.clear();
     }
 
     /**
@@ -89,7 +121,8 @@ export class TextProvider {
      */
     getCacheInfo() {
         return {
-            surahInfo: this._surahInfoCache.size
+            surahInfo: this._surahInfoCache.size,
+            tafsir: this._tafsirCache.size
         };
     }
 }

@@ -20,6 +20,7 @@ import {
   ExpandedPlayer,
   SurahInfo
 } from './components';
+import SleepTimerMenu from './components/SleepTimerMenu';
 
 /**
  * شريط المشغل الرئيسي
@@ -56,6 +57,9 @@ export default function PlayerBar() {
     volume,
     repeatMode,
     playbackSpeed,
+    pendingAyahJump,
+    sleepTimerMode,
+    sleepTimerEndsAt,
     togglePlay,
     nextSurah,
     previousSurah,
@@ -65,7 +69,9 @@ export default function PlayerBar() {
     setDuration,
     cycleRepeatMode,
     toggleFavorite,
-    isFavorite
+    isFavorite,
+    clearPendingAyahJump,
+    clearSleepTimer
   } = usePlayerStore(
     useShallow((state) => ({
       currentSurah: state.currentSurah,
@@ -74,6 +80,9 @@ export default function PlayerBar() {
       volume: state.volume,
       repeatMode: state.repeatMode,
       playbackSpeed: state.playbackSpeed,
+      pendingAyahJump: state.pendingAyahJump,
+      sleepTimerMode: state.sleepTimerMode,
+      sleepTimerEndsAt: state.sleepTimerEndsAt,
       togglePlay: state.togglePlay,
       nextSurah: state.nextSurah,
       previousSurah: state.previousSurah,
@@ -83,7 +92,9 @@ export default function PlayerBar() {
       setDuration: state.setDuration,
       cycleRepeatMode: state.cycleRepeatMode,
       toggleFavorite: state.toggleFavorite,
-      isFavorite: state.isFavorite
+      isFavorite: state.isFavorite,
+      clearPendingAyahJump: state.clearPendingAyahJump,
+      clearSleepTimer: state.clearSleepTimer
     }))
   );
 
@@ -121,6 +132,57 @@ export default function PlayerBar() {
       setIsMuted(false);
     }
   }, [setVolume, isMuted]);
+
+  // القفز لآية محددة (من نتائج البحث أو العلامات المرجعية)
+  useEffect(() => {
+    if (!pendingAyahJump || !currentSurah) return;
+    if (pendingAyahJump.surahNumber !== currentSurah.number) return;
+
+    let cancelled = false;
+    const { ayahNumber } = pendingAyahJump;
+
+    quranService.getTimings(currentSurah.number, currentReciter).then((timings) => {
+      if (cancelled) return;
+      const target = timings?.find((item) => item.ayah === ayahNumber);
+      if (target && typeof target.startTime === 'number') {
+        audioPlayer.seek(target.startTime);
+        setCurrentTime(target.startTime);
+        savePosition(target.startTime);
+      }
+      setIsExpanded(false);
+      setShowTextViewer(true);
+      clearPendingAyahJump();
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingAyahJump, currentSurah, currentReciter, setCurrentTime, savePosition, clearPendingAyahJump]);
+
+  // مؤقت النوم بالدقائق مع خفض تدريجي ناعم للصوت في آخر 3 ثواني
+  useEffect(() => {
+    if (sleepTimerMode !== 'minutes' || !sleepTimerEndsAt) return;
+
+    const id = setInterval(() => {
+      const remaining = sleepTimerEndsAt - Date.now();
+      const baseVolume = usePlayerStore.getState().volume;
+
+      if (remaining <= 0) {
+        clearInterval(id);
+        audioPlayer.pause();
+        audioPlayer.setVolume(baseVolume);
+        usePlayerStore.getState().setIsPlaying(false);
+        clearSleepTimer();
+      } else if (remaining <= 3000) {
+        audioPlayer.setVolume(baseVolume * (remaining / 3000));
+      }
+    }, 500);
+
+    return () => {
+      clearInterval(id);
+      audioPlayer.setVolume(usePlayerStore.getState().volume);
+    };
+  }, [sleepTimerMode, sleepTimerEndsAt, clearSleepTimer]);
 
   // تشغيل الصوت
   useEffect(() => {
@@ -276,8 +338,10 @@ export default function PlayerBar() {
             <ReciterSelector />
           </PlayerControls>
 
-          {/* Left: Volume & Text Viewer */}
-          <div className="flex items-center gap-3 justify-self-start">
+          {/* Left: Volume, Sleep Timer & Text Viewer */}
+          <div className="flex items-center gap-2 md:gap-3 justify-self-start">
+            <SleepTimerMenu />
+
             <button
               data-text-viewer-button
               onClick={handleOpenTextViewer}

@@ -339,4 +339,70 @@ describe('Player Store', () => {
       expect(usePlayerStore.getState().currentTime).toBe(0);
     });
   });
+
+  describe('Sleep Timer, Bookmarks & playSurahAtAyah', () => {
+    beforeEach(() => {
+      usePlayerStore.setState({
+        queue: [mockSurah1, mockSurah2],
+        currentSurah: mockSurah1,
+        isPlaying: true,
+        sleepTimerMode: 'off',
+        sleepTimerEndsAt: null,
+        bookmarks: [],
+        pendingAyahJump: null
+      });
+    });
+
+    it('يوقف التشغيل تلقائياً عند نهاية السورة في وضع sleepTimerMode === end_of_surah', () => {
+      usePlayerStore.getState().setSleepTimerEndOfSurah();
+      expect(usePlayerStore.getState().sleepTimerMode).toBe('end_of_surah');
+
+      usePlayerStore.getState().nextSurah({ auto: true });
+
+      const state = usePlayerStore.getState();
+      expect(state.isPlaying).toBe(false);
+      expect(state.sleepTimerMode).toBe('off');
+      expect(state.currentSurah).toEqual(mockSurah1);
+    });
+
+    it('يضبط ويلغي مؤقت النوم بالدقائق', () => {
+      usePlayerStore.getState().setSleepTimerMinutes(15);
+      expect(usePlayerStore.getState().sleepTimerMode).toBe('minutes');
+      expect(usePlayerStore.getState().sleepTimerEndsAt).toBeGreaterThan(Date.now());
+
+      usePlayerStore.getState().clearSleepTimer();
+      expect(usePlayerStore.getState().sleepTimerMode).toBe('off');
+      expect(usePlayerStore.getState().sleepTimerEndsAt).toBeNull();
+    });
+
+    it('يضيف ويزيل العلامات المرجعية للآيات بدون تكرار', () => {
+      const { toggleBookmark, isBookmarked, removeBookmark } = usePlayerStore.getState();
+
+      toggleBookmark({
+        surahNumber: 2,
+        surahName: 'البقرة',
+        ayahNumber: 255,
+        ayahText: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ'
+      });
+
+      expect(isBookmarked(2, 255)).toBe(true);
+      expect(usePlayerStore.getState().bookmarks).toHaveLength(1);
+
+      removeBookmark('2:255');
+      expect(isBookmarked(2, 255)).toBe(false);
+      expect(usePlayerStore.getState().bookmarks).toHaveLength(0);
+    });
+
+    it('يضبط pendingAyahJump عند تشغيل سورة عند آية معينة عبر playSurahAtAyah', () => {
+      usePlayerStore.getState().playSurahAtAyah(mockSurah2, 255);
+
+      const state = usePlayerStore.getState();
+      expect(state.currentSurah).toEqual(mockSurah2);
+      expect(state.isPlaying).toBe(true);
+      expect(state.pendingAyahJump).toEqual({ surahNumber: 2, ayahNumber: 255 });
+
+      state.clearPendingAyahJump();
+      expect(usePlayerStore.getState().pendingAyahJump).toBeNull();
+    });
+  });
 });

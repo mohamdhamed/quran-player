@@ -21,7 +21,7 @@ const EXAMPLES = ['الرحمن الرحيم', 'الصبر', 'المغفرة', '
 
 export default function SmartSearch() {
   const { t } = useTranslation();
-  const playSurah = usePlayerStore((state) => state.playSurah);
+  const playSurahAtAyah = usePlayerStore((state) => state.playSurahAtAyah);
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(null);
@@ -48,9 +48,9 @@ export default function SmartSearch() {
     runSearch(example);
   };
 
-  const playFromResult = (surahNumber) => {
+  const playFromResult = (surahNumber, ayahNumber) => {
     const surah = surahsData.find((s) => s.number === surahNumber);
-    if (surah) playSurah(surah);
+    if (surah) playSurahAtAyah(surah, ayahNumber);
   };
 
   return (
@@ -125,7 +125,7 @@ export default function SmartSearch() {
                 {results.map((result) => (
                   <button
                     key={result.fullAyahNumber}
-                    onClick={() => playFromResult(result.surahNumber)}
+                    onClick={() => playFromResult(result.surahNumber, result.ayahNumber)}
                     className="w-full text-start bg-spotify-lightGray hover:bg-gray-700 rounded-lg p-6 transition-all animate-slideUp"
                   >
                     <div className="flex items-center gap-3 mb-3 pb-3 border-b border-gray-700">
