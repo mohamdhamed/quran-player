@@ -287,10 +287,12 @@ export const usePlayerStore = create(
       theme: 'dark',
       language: 'ar',
       autoplay: true,
+      downloadOnCellular: true,
 
       setTheme: (theme) => set({ theme }),
       setLanguage: (lang) => set({ language: lang }),
       setAutoplay: (autoplay) => set({ autoplay }),
+      setDownloadOnCellular: (downloadOnCellular) => set({ downloadOnCellular }),
     }),
     {
       name: 'quraan-player-storage',
@@ -302,6 +304,7 @@ export const usePlayerStore = create(
         repeatMode: state.repeatMode,
         playbackSpeed: state.playbackSpeed,
         autoplay: state.autoplay,
+        downloadOnCellular: state.downloadOnCellular,
         favorites: state.favorites,
         recentlyPlayed: state.recentlyPlayed,
         playlists: state.playlists,

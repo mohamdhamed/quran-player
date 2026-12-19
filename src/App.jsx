@@ -1,5 +1,5 @@
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
-import { useState, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import Sidebar from './components/Sidebar/Sidebar';
 import PlayerBar from './components/Player/PlayerBar';
 import BottomNav from './components/Navigation/BottomNav';
@@ -21,6 +21,7 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaSession } from './hooks/useMediaSession';
 import { useTheme } from './hooks/useTheme';
 import { useLanguage } from './i18n';
+import { useOfflineStore } from './store/offlineStore';
 
 // Map routes to page IDs for navigation state
 const routeToPage = {
@@ -68,6 +69,11 @@ function App() {
   // بيطبّقوا الثيم واللغة/الاتجاه على <html>
   useTheme();
   useLanguage();
+
+  // تحميل فهرس السور المحفوظة أوفلاين من IndexedDB مرة واحدة
+  useEffect(() => {
+    useOfflineStore.getState().hydrate();
+  }, []);
 
   // Get current page from URL
   const currentPage = routeToPage[location.pathname] || 'home';

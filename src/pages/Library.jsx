@@ -1,8 +1,11 @@
 import { useState, useMemo, memo, useRef } from 'react';
-import { Play, Search, Heart, BookOpen, ListPlus } from 'lucide-react';
+import { Play, Search, Heart, BookOpen, ListPlus, Download } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
+import { useOfflineStore } from '../store/offlineStore';
+import { makeOfflineKey } from '../services/offlineStorage';
 import surahsData from '../data/surahs.json';
 import AddToPlaylistMenu from '../components/Playlist/AddToPlaylistMenu';
+import DownloadButton from '../components/Offline/DownloadButton';
 import { useTranslation } from '../i18n';
 
 const Library = memo(function Library() {
@@ -10,9 +13,12 @@ const Library = memo(function Library() {
   // استخدام selectors لتجنب re-render غير ضروري
   const playSurah = usePlayerStore((state) => state.playSurah);
   const currentSurah = usePlayerStore((state) => state.currentSurah);
+  const currentReciter = usePlayerStore((state) => state.currentReciter);
   const favorites = usePlayerStore((state) => state.favorites);
   const toggleFavorite = usePlayerStore((state) => state.toggleFavorite);
+  const downloaded = useOfflineStore((state) => state.downloaded);
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'offline'
   const [showPlaylistMenu, setShowPlaylistMenu] = useState(null); // Track which surah's menu is open
 
   // أشهر 10 سور (حسب الشعبية)
@@ -29,18 +35,24 @@ const Library = memo(function Library() {
     surahsData[113], // الناس
   ], []);
 
+  const offlineSurahsForReciter = useMemo(
+    () => surahsData.filter((s) => Boolean(downloaded[makeOfflineKey(currentReciter, s.number)])),
+    [downloaded, currentReciter]
+  );
+
   const filteredSurahs = useMemo(() => {
-    if (!searchQuery.trim()) return surahsData;
+    const base = filterMode === 'offline' ? offlineSurahsForReciter : surahsData;
+    if (!searchQuery.trim()) return base;
     
     const query = searchQuery.toLowerCase();
-    return surahsData.filter(
+    return base.filter(
       (surah) =>
         surah.name.includes(searchQuery) ||
         surah.nameEn.toLowerCase().includes(query) ||
         surah.nameTranslation?.toLowerCase().includes(query) ||
         surah.number.toString() === searchQuery
     );
-  }, [searchQuery]);
+  }, [searchQuery, filterMode, offlineSurahsForReciter]);
 
   return (
     <div className="p-8 pb-32 animate-fadeIn">
@@ -50,35 +62,69 @@ const Library = memo(function Library() {
           {t('المكتبة')}
         </h1>
         
-        {/* Search */}
-        <div className="relative max-w-md">
-          <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-all" size={20} />
-          <input
-            type="text"
-            placeholder={t('ابحث عن سورة...')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input pr-12 transition-smooth focus:scale-[1.02]"
-          />
+        {/* Search & Filter */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="relative max-w-md flex-1">
+            <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-all" size={20} />
+            <input
+              type="text"
+              placeholder={t('ابحث عن سورة...')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input pr-12 transition-smooth focus:scale-[1.02]"
+            />
+          </div>
+
+          <div className="flex items-center gap-2" role="group" aria-label={t('تصفية السور')}>
+            <button
+              type="button"
+              onClick={() => setFilterMode('all')}
+              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                filterMode === 'all'
+                  ? 'bg-spotify-green text-on-accent'
+                  : 'bg-spotify-lightGray text-gray-300 hover:bg-gray-700'
+              }`}
+            >
+              {t('الكل')} ({surahsData.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('offline')}
+              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                filterMode === 'offline'
+                  ? 'bg-spotify-green text-on-accent'
+                  : 'bg-spotify-lightGray text-gray-300 hover:bg-gray-700'
+              }`}
+            >
+              <Download size={15} />
+              <span>{t('المحفوظة بدون نت')} ({offlineSurahsForReciter.length})</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* لو في بحث، نعرض النتائج بس */}
-      {searchQuery.trim() ? (
+      {/* لو في بحث أو فلتر أوفلاين، نعرض النتائج مباشرة */}
+      {searchQuery.trim() || filterMode === 'offline' ? (
         <div>
           <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-            <Search size={24} className="text-spotify-green" />
-            نتائج البحث ({filteredSurahs.length})
+            {filterMode === 'offline' ? (
+              <Download size={24} className="text-spotify-green" />
+            ) : (
+              <Search size={24} className="text-spotify-green" />
+            )}
+            {filterMode === 'offline' ? t('المحفوظة بدون نت') : t('نتائج البحث')} ({filteredSurahs.length})
           </h2>
-          <SurahsList 
-            surahs={filteredSurahs} 
-            currentSurah={currentSurah} 
-            playSurah={playSurah} 
-            favorites={favorites} 
-            toggleFavorite={toggleFavorite}
-            showPlaylistMenu={showPlaylistMenu}
-            setShowPlaylistMenu={setShowPlaylistMenu}
-          />
+          {filteredSurahs.length > 0 && (
+            <SurahsList 
+              surahs={filteredSurahs} 
+              currentSurah={currentSurah} 
+              playSurah={playSurah} 
+              favorites={favorites} 
+              toggleFavorite={toggleFavorite}
+              showPlaylistMenu={showPlaylistMenu}
+              setShowPlaylistMenu={setShowPlaylistMenu}
+            />
+          )}
         </div>
       ) : (
         <>
@@ -124,9 +170,19 @@ const Library = memo(function Library() {
 
       {filteredSurahs.length === 0 && (
         <div className="text-center py-20 text-gray-400 animate-fadeIn">
-          <Search size={48} className="mx-auto mb-4 opacity-50" />
-          <p className="text-xl">{t('لم يتم العثور على نتائج')}</p>
-          <p className="text-sm mt-2">{t('جرب البحث بكلمات مختلفة')}</p>
+          {filterMode === 'offline' ? (
+            <>
+              <Download size={48} className="mx-auto mb-4 opacity-50" />
+              <p className="text-xl">{t('لا توجد سور محفوظة بدون نت لهذا القارئ')}</p>
+              <p className="text-sm mt-2">{t('اضغط على زر التحميل بجانب أي سورة لحفظها للاستماع بدون إنترنت')}</p>
+            </>
+          ) : (
+            <>
+              <Search size={48} className="mx-auto mb-4 opacity-50" />
+              <p className="text-xl">{t('لم يتم العثور على نتائج')}</p>
+              <p className="text-sm mt-2">{t('جرب البحث بكلمات مختلفة')}</p>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -364,6 +420,7 @@ function SurahsList({ surahs, currentSurah, playSurah, favorites, toggleFavorite
                     <button className="w-10 h-10 rounded-full bg-spotify-green hover:bg-spotify-darkGreen hover:scale-110 transition-all duration-300 shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0">
                       <Play size={18} fill="white" className="mr-0.5" />
                     </button>
+                    <DownloadButton surahNumber={surah.number} />
                     <button
                       onClick={(e) => {
                         e.stopPropagation();

@@ -1,8 +1,12 @@
-import { useMemo, memo, useState } from 'react';
-import { Volume2, Gauge, User, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Keyboard } from 'lucide-react';
+import { useMemo, memo, useState, useEffect } from 'react';
+import { Volume2, Gauge, User, Download, Wifi, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Keyboard } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
+import { useOfflineStore } from '../store/offlineStore';
 import quranService from '../services/QuranService';
 import { dropLegacyAudioCache } from '../services/audioCacheCleanup';
+import { getStorageEstimate, formatBytes } from '../services/offlineStorage';
+import { getReciter } from '../services/reciterRegistry';
+import surahsData from '../data/surahs.json';
 import { KEYBOARD_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useTranslation } from '../i18n';
 
@@ -20,9 +24,36 @@ const Settings = memo(function Settings() {
   const setLanguage = usePlayerStore((state) => state.setLanguage);
   const autoplay = usePlayerStore((state) => state.autoplay);
   const setAutoplay = usePlayerStore((state) => state.setAutoplay);
+  const downloadOnCellular = usePlayerStore((state) => state.downloadOnCellular);
+  const setDownloadOnCellular = usePlayerStore((state) => state.setDownloadOnCellular);
+
+  const downloadedMap = useOfflineStore((state) => state.downloaded);
+  const removeDownload = useOfflineStore((state) => state.removeDownload);
+  const clearAllDownloads = useOfflineStore((state) => state.clearAllDownloads);
 
   const [cacheMessage, setCacheMessage] = useState('');
   const [cacheInfo, setCacheInfo] = useState(() => quranService.getCacheInfo());
+  const [storageEstimate, setStorageEstimate] = useState({
+    downloadedBytes: 0,
+    downloadedCount: 0,
+    usageBytes: null,
+    quotaBytes: null
+  });
+
+  const downloadedList = useMemo(
+    () => Object.values(downloadedMap).sort((a, b) => (b.downloadedAt || 0) - (a.downloadedAt || 0)),
+    [downloadedMap]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    getStorageEstimate().then((estimate) => {
+      if (!cancelled) setStorageEstimate(estimate);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [downloadedMap]);
 
   // استخدام useMemo لحفظ reciters
   const reciters = useMemo(() => quranService.getReciters(), []);
@@ -41,6 +72,12 @@ const Settings = memo(function Settings() {
     await dropLegacyAudioCache();
     setCacheInfo(quranService.getCacheInfo());
     setCacheMessage(t('تم مسح الذاكرة المؤقتة بنجاح'));
+    setTimeout(() => setCacheMessage(''), 3000);
+  };
+
+  const handleClearAllDownloads = async () => {
+    await clearAllDownloads();
+    setCacheMessage(t('تم حذف جميع التحميلات الأوفلاين'));
     setTimeout(() => setCacheMessage(''), 3000);
   };
 
@@ -319,6 +356,100 @@ const Settings = memo(function Settings() {
                 }`}></div>
               </button>
             </div>
+          </div>
+        </section>
+
+        {/* Offline Downloads */}
+        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all hover:shadow-xl hover:shadow-spotify-green/10 animate-slideUp">
+          <div className="flex items-center gap-3 mb-4">
+            <Download className="text-spotify-green transition-transform hover:scale-110" size={24} />
+            <h2 className="text-2xl font-bold">{t('التحميلات بدون إنترنت')}</h2>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-4 bg-spotify-gray rounded-lg hover:bg-gray-700 transition-all">
+              <div className="flex items-center gap-3">
+                <Wifi className="text-spotify-green" size={20} />
+                <div>
+                  <p className="font-semibold">{t('التحميل على البيانات الخلوية')}</p>
+                  <p className="text-sm text-gray-400">{t('السماح بالتحميل عبر شبكة الجوال')}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={downloadOnCellular}
+                aria-label={t('التحميل على البيانات الخلوية')}
+                onClick={() => setDownloadOnCellular(!downloadOnCellular)}
+                className={`w-14 h-7 rounded-full relative transition-all duration-300 ${
+                  downloadOnCellular ? 'bg-spotify-green' : 'bg-gray-600'
+                }`}
+              >
+                <div className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all duration-300 ${
+                  downloadOnCellular ? 'right-1' : 'right-8'
+                }`}></div>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between p-4 bg-spotify-gray rounded-lg">
+              <div className="flex items-center gap-3">
+                <HardDrive className="text-spotify-green" size={20} />
+                <div>
+                  <p className="font-semibold">{t('مساحة التخزين')}</p>
+                  <p className="text-sm text-gray-400">
+                    {formatBytes(storageEstimate.downloadedBytes)} • {storageEstimate.downloadedCount} {t('سورة محفوظة')}
+                    {storageEstimate.quotaBytes ? ` / ${formatBytes(storageEstimate.quotaBytes)} ${t('متاحة')}` : ''}
+                  </p>
+                </div>
+              </div>
+              {downloadedList.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAllDownloads}
+                  className="bg-red-500/20 hover:bg-red-500/30 text-red-400 hover:text-red-300 px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
+                >
+                  <Trash2 size={16} />
+                  {t('حذف الكل')}
+                </button>
+              )}
+            </div>
+
+            {downloadedList.length > 0 ? (
+              <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
+                {downloadedList.map((item) => {
+                  const surah = surahsData.find((s) => s.number === item.surahNumber);
+                  const reciter = getReciter(item.reciterId);
+                  return (
+                    <div
+                      key={item.key}
+                      className="flex items-center justify-between p-3 bg-spotify-gray/70 rounded-lg border border-gray-700/50"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold arabic-text truncate">
+                          {surah?.name || `#${item.surahNumber}`}
+                        </p>
+                        <p className="text-xs text-gray-400 truncate">
+                          {reciter?.name} • {formatBytes(item.size)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeDownload(item.reciterId, item.surahNumber)}
+                        className="p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
+                        title={t('حذف التحميل')}
+                        aria-label={t('حذف التحميل')}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-400 px-2">
+                {t('لم تقم بتحميل أي سورة بعد. يمكنك التحميل من صفحة المكتبة للاستماع بدون إنترنت.')}
+              </p>
+            )}
           </div>
         </section>
 

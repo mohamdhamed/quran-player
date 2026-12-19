@@ -19,6 +19,11 @@ import { AudioProvider } from './providers/AudioProvider';
 import { TextProvider } from './providers/TextProvider';
 import { TimingProvider } from './providers/TimingProvider';
 import { SearchProvider } from './providers/SearchProvider';
+import { getOfflineAudioUrl } from './offlineDownloadManager';
+import {
+    getSurahText as getOfflineSurahText,
+    getTimings as getOfflineTimings
+} from './offlineStorage';
 
 class QuranService {
     constructor() {
@@ -40,12 +45,16 @@ class QuranService {
     // ═══════════════════════════════════════════════════════════════
 
     /**
-     * الحصول على رابط الملف الصوتي
+     * الحصول على رابط الملف الصوتي (يفضّل النسخة المحفوظة أوفلاين لو موجودة)
      * @param {string} reciterId - معرف القارئ (mishary, husary, etc.)
      * @param {number} surahNumber - رقم السورة (1-114)
      * @returns {Promise<string>} رابط الملف الصوتي
      */
     async getAudioUrl(reciterId, surahNumber) {
+        const offlineUrl = await getOfflineAudioUrl(reciterId, surahNumber);
+        if (offlineUrl) {
+            return offlineUrl;
+        }
         return this._audio.getAudioUrl(reciterId, surahNumber);
     }
 
@@ -71,7 +80,7 @@ class QuranService {
     // ═══════════════════════════════════════════════════════════════
 
     /**
-     * الحصول على نص السورة
+     * الحصول على نص السورة (الذاكرة ← IndexedDB ← الإنترنت)
      * @param {number} surahNumber - رقم السورة (1-114)
      * @returns {Promise<Object>} بيانات السورة مع الآيات
      */
@@ -79,6 +88,12 @@ class QuranService {
         // تحقق من الـ cache
         if (this._surahCache.has(surahNumber)) {
             return this._surahCache.get(surahNumber);
+        }
+
+        const offlineText = await getOfflineSurahText(surahNumber);
+        if (offlineText) {
+            this._surahCache.set(surahNumber, offlineText);
+            return offlineText;
         }
 
         const data = await this._text.getSurahText(surahNumber);
@@ -102,12 +117,16 @@ class QuranService {
     // ═══════════════════════════════════════════════════════════════
 
     /**
-     * الحصول على توقيتات الآيات
+     * الحصول على توقيتات الآيات (IndexedDB أولاً لو محفوظة أوفلاين)
      * @param {number} surahNumber - رقم السورة (1-114)
      * @param {string} reciterId - معرف القارئ
      * @returns {Promise<Array>} مصفوفة التوقيتات
      */
     async getTimings(surahNumber, reciterId) {
+        const offlineTimings = await getOfflineTimings(reciterId, surahNumber);
+        if (offlineTimings) {
+            return offlineTimings;
+        }
         return this._timing.getTimings(surahNumber, reciterId);
     }
 

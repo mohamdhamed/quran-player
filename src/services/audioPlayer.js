@@ -152,7 +152,8 @@ class AudioPlayerService {
   handleLoadError(error, isRetry) {
     this.stopTimeUpdates();
 
-    if (!isRetry) {
+    // روابط blob المحلية لا تقبل query string ولا تحتاج cache-busting
+    if (!isRetry && !this.currentUrl?.startsWith('blob:')) {
       const separator = this.currentUrl.includes('?') ? '&' : '?';
       const freshUrl = `${this.currentUrl}${separator}cb=${Date.now()}`;
 
