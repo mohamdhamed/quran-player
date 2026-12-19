@@ -1,7 +1,8 @@
 import { useMemo, memo, useState } from 'react';
-import { Volume2, Gauge, User, Download, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Wifi, Keyboard } from 'lucide-react';
+import { Volume2, Gauge, User, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Keyboard } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
 import quranService from '../services/QuranService';
+import { dropLegacyAudioCache } from '../services/audioCacheCleanup';
 import { KEYBOARD_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useTranslation } from '../i18n';
 
@@ -17,11 +18,11 @@ const Settings = memo(function Settings() {
   const setTheme = usePlayerStore((state) => state.setTheme);
   const language = usePlayerStore((state) => state.language);
   const setLanguage = usePlayerStore((state) => state.setLanguage);
+  const autoplay = usePlayerStore((state) => state.autoplay);
+  const setAutoplay = usePlayerStore((state) => state.setAutoplay);
 
-  // Local state
-  const [downloadOnCellular, setDownloadOnCellular] = useState(false);
-  const [autoplay, setAutoplay] = useState(true);
-  const [showLyrics, setShowLyrics] = useState(true);
+  const [cacheMessage, setCacheMessage] = useState('');
+  const [cacheInfo, setCacheInfo] = useState(() => quranService.getCacheInfo());
 
   // استخدام useMemo لحفظ reciters
   const reciters = useMemo(() => quranService.getReciters(), []);
@@ -35,17 +36,18 @@ const Settings = memo(function Settings() {
     { value: 2, label: '2x - أسرع', icon: '⚡' }
   ];
 
-  const handleClearCache = () => {
-    if (window.confirm('هل أنت متأكد من مسح الذاكرة المؤقتة؟')) {
-      // Clear cache logic
-      alert('تم مسح الذاكرة المؤقتة بنجاح!');
-    }
+  const handleClearCache = async () => {
+    quranService.clearAllCaches();
+    await dropLegacyAudioCache();
+    setCacheInfo(quranService.getCacheInfo());
+    setCacheMessage(t('تم مسح الذاكرة المؤقتة بنجاح'));
+    setTimeout(() => setCacheMessage(''), 3000);
   };
 
-  const getCacheSize = () => {
-    // Mock cache size calculation
-    return '0 MB';
-  };
+  const cachedItemsCount =
+    (cacheInfo?.surahs || 0) +
+    (cacheInfo?.timing?.timings || 0) +
+    (cacheInfo?.search?.searches || 0);
 
   return (
     <div className="p-8 pb-32 animate-fadeIn">
@@ -303,6 +305,10 @@ const Settings = memo(function Settings() {
                 <p className="text-sm text-gray-400">{t('تشغيل السورة التالية تلقائياً')}</p>
               </div>
               <button 
+                type="button"
+                role="switch"
+                aria-checked={autoplay}
+                aria-label={t('التشغيل التلقائي')}
                 onClick={() => setAutoplay(!autoplay)}
                 className={`w-14 h-7 rounded-full relative transition-all duration-300 ${
                   autoplay ? 'bg-spotify-green' : 'bg-gray-600'
@@ -313,63 +319,29 @@ const Settings = memo(function Settings() {
                 }`}></div>
               </button>
             </div>
-
-            <div className="flex items-center justify-between p-4 bg-spotify-gray rounded-lg hover:bg-gray-700 transition-all">
-              <div>
-                <p className="font-semibold">{t('عرض النص القرآني')}</p>
-                <p className="text-sm text-gray-400">{t('إظهار الآيات أثناء التشغيل')}</p>
-              </div>
-              <button 
-                onClick={() => setShowLyrics(!showLyrics)}
-                className={`w-14 h-7 rounded-full relative transition-all duration-300 ${
-                  showLyrics ? 'bg-spotify-green' : 'bg-gray-600'
-                }`}
-              >
-                <div className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all duration-300 ${
-                  showLyrics ? 'right-1' : 'right-8'
-                }`}></div>
-              </button>
-            </div>
           </div>
         </section>
 
-        {/* Download Settings */}
+        {/* Cache & Storage */}
         <section className="bg-spotify-lightGray rounded-lg p-6 transition-all hover:shadow-xl hover:shadow-spotify-green/10 animate-slideUp">
           <div className="flex items-center gap-3 mb-4">
-            <Download className="text-spotify-green transition-transform hover:scale-110" size={24} />
-            <h2 className="text-2xl font-bold">{t('التحميلات')}</h2>
+            <HardDrive className="text-spotify-green transition-transform hover:scale-110" size={24} />
+            <h2 className="text-2xl font-bold">{t('الذاكرة المؤقتة')}</h2>
           </div>
           
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-4 bg-spotify-gray rounded-lg hover:bg-gray-700 transition-all">
-              <div className="flex items-center gap-3">
-                <Wifi className="text-spotify-green" size={20} />
-                <div>
-                  <p className="font-semibold">{t('التحميل على البيانات الخلوية')}</p>
-                  <p className="text-sm text-gray-400">{t('السماح بالتحميل عبر شبكة الجوال')}</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setDownloadOnCellular(!downloadOnCellular)}
-                className={`w-14 h-7 rounded-full relative transition-all duration-300 ${
-                  downloadOnCellular ? 'bg-spotify-green' : 'bg-gray-600'
-                }`}
-              >
-                <div className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all duration-300 ${
-                  downloadOnCellular ? 'right-1' : 'right-8'
-                }`}></div>
-              </button>
-            </div>
-            
             <div className="flex items-center justify-between p-4 bg-spotify-gray rounded-lg">
               <div className="flex items-center gap-3">
                 <HardDrive className="text-spotify-green" size={20} />
                 <div>
-                  <p className="font-semibold">{t('مساحة التخزين')}</p>
-                  <p className="text-sm text-gray-400">{getCacheSize()} / 500 MB {t('متاحة')}</p>
+                  <p className="font-semibold">{t('البيانات المخزنة في الجلسة')}</p>
+                  <p className="text-sm text-gray-400">
+                    {cachedItemsCount} {t('عنصر مخزّن (نصوص وتوقيتات ونتائج بحث)')}
+                  </p>
                 </div>
               </div>
               <button 
+                type="button"
                 onClick={handleClearCache}
                 className="bg-red-500/20 hover:bg-red-500/30 text-red-400 hover:text-red-300 px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
               >
@@ -378,12 +350,18 @@ const Settings = memo(function Settings() {
               </button>
             </div>
 
+            {cacheMessage && (
+              <p className="text-sm text-spotify-green font-semibold px-2" role="status" aria-live="polite">
+                {cacheMessage}
+              </p>
+            )}
+
             <div className="p-4 bg-spotify-gray/50 rounded-lg border border-gray-700">
               <div className="flex items-start gap-3">
                 <Info className="text-spotify-green mt-0.5" size={20} />
                 <div className="text-sm text-gray-400">
                   <p className="font-semibold text-white mb-1">{t('💡 نصيحة:')}</p>
-                  <p>{t('يتم تخزين السور المُشغلة مؤقتاً لتسريع التحميل في المرات القادمة. يمكنك مسح الذاكرة المؤقتة إذا كنت بحاجة لمساحة تخزين.')}</p>
+                  <p>{t('يتم حفظ النصوص والتوقيتات مؤقتاً أثناء الجلسة لتسريع التصفح، ويمكنك مسحها في أي وقت.')}</p>
                 </div>
               </div>
             </div>

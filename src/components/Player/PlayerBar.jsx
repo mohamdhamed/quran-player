@@ -40,8 +40,9 @@ export default function PlayerBar() {
   const [previousVolume, setPreviousVolume] = useState(1);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  // Ref لتتبع الصوت الحالي
+  // Ref لتتبع الصوت الحالي وآخر ثانية محفوظة
   const currentAudioRef = useRef(null);
+  const lastSavedSecondRef = useRef(0);
 
   // Store
   // مهم: currentTime و duration مش هنا عن قصد.
@@ -60,6 +61,7 @@ export default function PlayerBar() {
     previousSurah,
     setVolume,
     setCurrentTime,
+    savePosition,
     setDuration,
     cycleRepeatMode,
     toggleFavorite,
@@ -77,6 +79,7 @@ export default function PlayerBar() {
       previousSurah: state.previousSurah,
       setVolume: state.setVolume,
       setCurrentTime: state.setCurrentTime,
+      savePosition: state.savePosition,
       setDuration: state.setDuration,
       cycleRepeatMode: state.cycleRepeatMode,
       toggleFavorite: state.toggleFavorite,
@@ -84,18 +87,16 @@ export default function PlayerBar() {
     }))
   );
 
-  // لما واحدة تفتح، التانية تقفل
-  useEffect(() => {
-    if (isExpanded && showTextViewer) {
-      setShowTextViewer(false);
-    }
-  }, [isExpanded]);
+  // فتح واحدة بيقفل التانية مباشرة من غير useEffect مزدوج
+  const handleOpenExpanded = useCallback(() => {
+    setShowTextViewer(false);
+    setIsExpanded(true);
+  }, []);
 
-  useEffect(() => {
-    if (showTextViewer && isExpanded) {
-      setIsExpanded(false);
-    }
-  }, [showTextViewer]);
+  const handleOpenTextViewer = useCallback(() => {
+    setIsExpanded(false);
+    setShowTextViewer(true);
+  }, []);
 
   /**
    * معالج Mute/Unmute
@@ -152,21 +153,29 @@ export default function PlayerBar() {
 
             // حفظ المرجع قبل التشغيل
             currentAudioRef.current = audioKey;
+            const resumeFrom = usePlayerStore.getState().savedTime || 0;
+            lastSavedSecondRef.current = resumeFrom;
 
             audioPlayer.play(
               audioUrl,
               () => {
-                nextSurah();
+                nextSurah({ auto: true });
               },
               (time, dur) => {
                 setCurrentTime(time);
                 setDuration(dur);
+                // حفظ الموضع كل 5 ثواني بس عشان مانكتبش في localStorage 10 مرات/ثانية
+                if (Math.abs(time - lastSavedSecondRef.current) >= 5) {
+                  lastSavedSecondRef.current = time;
+                  savePosition(time);
+                }
               },
               () => {
                 // التلاوة فشلت أو فصلت - لازم الواجهة وشاشة القفل
                 // يعرفوا، وإلا يفضلوا مكتوب عليهم "شغال" وهو واقف
                 usePlayerStore.getState().setIsPlaying(false);
-              }
+              },
+              resumeFrom
             );
             // الصوت الجديد بيبدأ بـ volume = 1 افتراضياً، فنضبطه من الـ store
             audioPlayer.setVolume(usePlayerStore.getState().volume);
@@ -180,8 +189,9 @@ export default function PlayerBar() {
           });
       }
     } else {
-      // إيقاف مؤقت فقط
+      // إيقاف مؤقت فقط + حفظ الموضع الحالي
       if (audioPlayer.isPlaying()) {
+        savePosition(audioPlayer.getCurrentTime());
         audioPlayer.pause();
       }
     }
@@ -191,7 +201,7 @@ export default function PlayerBar() {
     };
     // volume مش في الـ deps عن قصد: تغيير الصوت مالوش دعوة بإعادة تحميل
     // الملف، وفيه effect منفصل تحت بيتولاه
-  }, [currentSurah, isPlaying, currentReciter, nextSurah, setCurrentTime, setDuration]);
+  }, [currentSurah, isPlaying, currentReciter, nextSurah, setCurrentTime, savePosition, setDuration]);
 
   // تحديث الصوت
   useEffect(() => {
@@ -250,7 +260,7 @@ export default function PlayerBar() {
             isPlaying={isPlaying}
             isFavorite={isFavorite(currentSurah)}
             onToggleFavorite={toggleFavorite}
-            onExpand={() => setIsExpanded(true)}
+            onExpand={handleOpenExpanded}
           />
 
           {/* Center: Playback Controls */}
@@ -270,7 +280,7 @@ export default function PlayerBar() {
           <div className="flex items-center gap-3 justify-self-start">
             <button
               data-text-viewer-button
-              onClick={() => setShowTextViewer(true)}
+              onClick={handleOpenTextViewer}
               className="p-2 hover:bg-gray-700/50 rounded-lg transition-all hover:scale-110 active:scale-95 group"
               title={t('عرض النص القرآني')}
               aria-label={t('عرض النص القرآني')}

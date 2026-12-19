@@ -42,7 +42,14 @@ export default function MushafPage({ pageUrl, timings = [], currentAyah, onSeek 
   const [viewBox, setViewBox] = useState(() => viewBoxCache.get(pageUrl) || null);
 
   useEffect(() => {
-    if (!pageUrl) return;
+    if (!pageUrl) {
+      setViewBox(null);
+      return;
+    }
+
+    const cached = viewBoxCache.get(pageUrl) || null;
+    setViewBox(cached);
+    if (cached) return;
 
     let cancelled = false;
     loadViewBox(pageUrl).then((box) => {

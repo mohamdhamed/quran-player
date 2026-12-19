@@ -135,16 +135,6 @@ class QuranService {
         return this._search.search(query, language);
     }
 
-    /**
-     * البحث الدلالي في القرآن
-     * @param {string} query - نص البحث
-     * @param {number} limit - عدد النتائج
-     * @returns {Promise<Array>} نتائج البحث
-     */
-    async semanticSearch(query, limit = 10) {
-        return this._search.semanticSearch(query, limit);
-    }
-
     // ═══════════════════════════════════════════════════════════════
     // Cache Management
     // ═══════════════════════════════════════════════════════════════

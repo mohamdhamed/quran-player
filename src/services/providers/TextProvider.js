@@ -9,9 +9,6 @@ import { ApiError, ErrorCodes } from '../../utils/ApiError';
 
 const API_BASE = 'https://api.alquran.cloud/v1';
 
-// Cache للقرآن الكامل
-let quranCache = null;
-
 export class TextProvider {
     constructor() {
         this._surahInfoCache = new Map();
@@ -81,58 +78,10 @@ export class TextProvider {
     }
 
     /**
-     * الحصول على السورة مع الصوت
-     * @param {number} surahNumber - رقم السورة
-     * @param {string} reciterId - معرف القارئ
-     * @returns {Promise<Object>} بيانات السورة مع الصوت
-     */
-    async getSurahWithAudio(surahNumber, reciterId = 'ar.alafasy') {
-        try {
-            const response = await fetch(
-                `${API_BASE}/surah/${surahNumber}/${reciterId}`
-            );
-            const data = await response.json();
-
-            if (data.code === 200) {
-                return data.data;
-            }
-
-            return null;
-        } catch (error) {
-            console.error('Error fetching surah with audio:', error);
-            return null;
-        }
-    }
-
-    /**
-     * تحميل القرآن الكامل للبحث
-     * @private
-     */
-    async _loadFullQuran() {
-        if (quranCache) return quranCache;
-
-        try {
-            const response = await fetch(`${API_BASE}/quran/quran-uthmani`);
-            const data = await response.json();
-
-            if (data.code === 200) {
-                quranCache = data.data.surahs;
-                return quranCache;
-            }
-
-            throw new Error('Failed to load Quran');
-        } catch (error) {
-            console.error('Error loading full Quran:', error);
-            throw error;
-        }
-    }
-
-    /**
      * مسح الـ cache
      */
     clearCache() {
         this._surahInfoCache.clear();
-        quranCache = null;
     }
 
     /**
@@ -140,8 +89,7 @@ export class TextProvider {
      */
     getCacheInfo() {
         return {
-            surahInfo: this._surahInfoCache.size,
-            fullQuranLoaded: quranCache !== null
+            surahInfo: this._surahInfoCache.size
         };
     }
 }

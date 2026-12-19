@@ -75,35 +75,6 @@ export class SearchProvider {
     }
 
     /**
-     * البحث الدلالي في القرآن
-     * @param {string} query - نص البحث
-     * @param {number} limit - عدد النتائج
-     * @returns {Promise<Array>} نتائج البحث
-     */
-    async semanticSearch(query, limit = 10) {
-        try {
-            const response = await fetch(
-                'https://api.qurani.ai/semantic/quran',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ query, limit })
-                }
-            );
-
-            const data = await response.json();
-            return data;
-        } catch (error) {
-            errorHandler.handle(
-                new ApiError(error.message, ErrorCodes.SEARCH_ERROR, error, { query })
-            );
-            return [];
-        }
-    }
-
-    /**
      * مسح الـ cache
      */
     clearCache() {

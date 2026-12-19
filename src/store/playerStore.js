@@ -26,6 +26,7 @@ export const usePlayerStore = create(
       isPlaying: false,
       volume: 0.8,
       currentTime: 0,
+      savedTime: 0,
       duration: 0,
       repeatMode: 'none', // 'none' | 'one' | 'all'
       playbackSpeed: 1, // 0.5 - 2
@@ -46,11 +47,14 @@ export const usePlayerStore = create(
       },
       
       setCurrentTime: (time) => set({ currentTime: time }),
+
+      savePosition: (time) => set({ savedTime: Math.max(0, Math.floor(time || 0)) }),
       
       setDuration: (duration) => set({ duration }),
       
       playSurah: (surah) => {
-        const { recentlyPlayed } = get();
+        const { recentlyPlayed, currentSurah } = get();
+        const isDifferent = currentSurah?.number !== surah.number;
         
         // Add to recently played (keep last 20)
         const updated = [surah, ...recentlyPlayed.filter(s => s.number !== surah.number)].slice(0, 20);
@@ -58,29 +62,50 @@ export const usePlayerStore = create(
         set({ 
           currentSurah: surah, 
           isPlaying: true,
-          recentlyPlayed: updated
+          recentlyPlayed: updated,
+          ...(isDifferent ? { currentTime: 0, savedTime: 0, duration: 0 } : {})
         });
       },
       
-      nextSurah: () => {
-        const { queue, currentSurah, repeatMode } = get();
+      nextSurah: ({ auto = false } = {}) => {
+        const { queue, currentSurah, repeatMode, autoplay, recentlyPlayed } = get();
         
         if (repeatMode === 'one') {
-          set({ isPlaying: true });
+          // إعادة تشغيل السورة الحالية من البداية فعلياً
+          audioPlayer.seek(0);
+          audioPlayer.resume();
+          set({ currentTime: 0, savedTime: 0, isPlaying: true });
+          return;
+        }
+
+        if (auto && !autoplay && repeatMode !== 'all') {
+          set({ isPlaying: false, currentTime: 0, savedTime: 0 });
           return;
         }
         
         const currentIndex = queue.findIndex(s => s.number === currentSurah?.number);
         
         if (currentIndex < queue.length - 1) {
+          const next = queue[currentIndex + 1];
+          const updated = [next, ...recentlyPlayed.filter(s => s.number !== next.number)].slice(0, 20);
           set({ 
-            currentSurah: queue[currentIndex + 1], 
-            isPlaying: true 
+            currentSurah: next, 
+            isPlaying: true,
+            currentTime: 0,
+            savedTime: 0,
+            duration: 0,
+            recentlyPlayed: updated
           });
-        } else if (repeatMode === 'all') {
+        } else if (repeatMode === 'all' && queue.length > 0) {
+          const first = queue[0];
+          const updated = [first, ...recentlyPlayed.filter(s => s.number !== first.number)].slice(0, 20);
           set({ 
-            currentSurah: queue[0], 
-            isPlaying: true 
+            currentSurah: first, 
+            isPlaying: true,
+            currentTime: 0,
+            savedTime: 0,
+            duration: 0,
+            recentlyPlayed: updated
           });
         } else {
           set({ isPlaying: false });
@@ -88,23 +113,29 @@ export const usePlayerStore = create(
       },
       
       previousSurah: () => {
-        const { queue, currentSurah, currentTime } = get();
+        const { queue, currentSurah, currentTime, recentlyPlayed } = get();
         
         // If more than 3 seconds played, restart current surah
         if (currentTime > 3) {
           // لازم نحرّك الصوت نفسه كمان - تصفير currentTime في الـ store
           // بيحدّث الواجهة بس والصوت بيفضل ماشي من مكانه
           audioPlayer.seek(0);
-          set({ currentTime: 0 });
+          set({ currentTime: 0, savedTime: 0 });
           return;
         }
         
         const currentIndex = queue.findIndex(s => s.number === currentSurah?.number);
         
         if (currentIndex > 0) {
+          const prev = queue[currentIndex - 1];
+          const updated = [prev, ...recentlyPlayed.filter(s => s.number !== prev.number)].slice(0, 20);
           set({ 
-            currentSurah: queue[currentIndex - 1], 
-            isPlaying: true 
+            currentSurah: prev, 
+            isPlaying: true,
+            currentTime: 0,
+            savedTime: 0,
+            duration: 0,
+            recentlyPlayed: updated
           });
         }
       },
@@ -228,14 +259,20 @@ export const usePlayerStore = create(
       },
 
       playPlaylist: (playlistId) => {
-        const { playlists } = get();
+        const { playlists, recentlyPlayed } = get();
         const playlist = playlists.find(p => p.id === playlistId);
         
         if (playlist && playlist.surahs.length > 0) {
+          const first = playlist.surahs[0];
+          const updated = [first, ...recentlyPlayed.filter(s => s.number !== first.number)].slice(0, 20);
           set({ 
             queue: playlist.surahs,
-            currentSurah: playlist.surahs[0],
-            isPlaying: true
+            currentSurah: first,
+            isPlaying: true,
+            currentTime: 0,
+            savedTime: 0,
+            duration: 0,
+            recentlyPlayed: updated
           });
         }
       },
@@ -249,23 +286,33 @@ export const usePlayerStore = create(
       // ==========================================
       theme: 'dark',
       language: 'ar',
+      autoplay: true,
 
       setTheme: (theme) => set({ theme }),
       setLanguage: (lang) => set({ language: lang }),
+      setAutoplay: (autoplay) => set({ autoplay }),
     }),
     {
       name: 'quraan-player-storage',
       partialize: (state) => ({ 
+        currentSurah: state.currentSurah,
+        savedTime: state.savedTime,
         currentReciter: state.currentReciter,
         volume: state.volume,
         repeatMode: state.repeatMode,
         playbackSpeed: state.playbackSpeed,
+        autoplay: state.autoplay,
         favorites: state.favorites,
         recentlyPlayed: state.recentlyPlayed,
         playlists: state.playlists,
         theme: state.theme,
         language: state.language
-      })
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (state && state.savedTime > 0 && state.currentSurah) {
+          state.setCurrentTime(state.savedTime);
+        }
+      }
     }
   )
 );

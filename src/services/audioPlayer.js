@@ -75,7 +75,7 @@ class AudioPlayerService {
    * @param {Function} [onFailure] - يتنادى لما التلاوة تفشل أو تفصل،
    *        عشان الواجهة وشاشة القفل ماتفضلش مدّعية إنها شغالة
    */
-  async play(audioUrl, onEnd, onTimeUpdate, onFailure) {
+  async play(audioUrl, onEnd, onTimeUpdate, onFailure, startTime = 0) {
     // Cleanup previous audio
     if (this.howl) {
       this.howl.unload();
@@ -86,6 +86,7 @@ class AudioPlayerService {
     this.onFailure = onFailure;
     this.onEnd = onEnd;
     this.currentUrl = audioUrl;
+    this.pendingStartTime = startTime > 0 ? startTime : 0;
 
     this.Howl = await loadHowl();
 
@@ -106,6 +107,11 @@ class AudioPlayerService {
       // مش بـ .mp3، و howler مش هيعرف الصيغة لوحده
       format: ['mp3'],
       onplay: () => {
+        if (this.pendingStartTime > 0 && this.howl) {
+          const target = this.pendingStartTime;
+          this.pendingStartTime = 0;
+          this.howl.seek(target);
+        }
         this.startTimeUpdates();
       },
       onpause: () => {

@@ -11,6 +11,13 @@ export function useToast() {
     const [toasts, setToasts] = useState([]);
 
     /**
+     * إخفاء toast معين
+     */
+    const dismiss = useCallback((id) => {
+        setToasts(prev => prev.filter(t => t.id !== id));
+    }, []);
+
+    /**
      * إضافة toast جديد
      */
     const show = useCallback((message, type = 'info', duration = 4000) => {
@@ -33,7 +40,7 @@ export function useToast() {
         }
 
         return id;
-    }, []);
+    }, [dismiss]);
 
     /**
      * إظهار رسالة نجاح
@@ -62,13 +69,6 @@ export function useToast() {
     const info = useCallback((message, duration = 4000) => {
         return show(message, 'info', duration);
     }, [show]);
-
-    /**
-     * إخفاء toast معين
-     */
-    const dismiss = useCallback((id) => {
-        setToasts(prev => prev.filter(t => t.id !== id));
-    }, []);
 
     /**
      * إخفاء جميع الـ toasts

@@ -21,11 +21,13 @@ export default function QuranTextViewer({ isOpen, onClose }) {
 
 function QuranTextViewerContent({ onClose }) {
   const { t, tVerses } = useTranslation();
-  const { currentSurah, currentReciter, currentTime } = usePlayerStore(
+  // مهم: مش بنشترك في currentTime هنا عشان سورة طويلة (زي البقرة 286 آية)
+  // ماتعملش re-render 10 مرات/ثانية. الاشتراك في useEffect تحت بيحدّث
+  // فقط لما رقم الآية نفسه يتغير.
+  const { currentSurah, currentReciter } = usePlayerStore(
     useShallow((state) => ({
       currentSurah: state.currentSurah,
-      currentReciter: state.currentReciter,
-      currentTime: state.currentTime
+      currentReciter: state.currentReciter
     }))
   );
   const [ayahs, setAyahs] = useState([]);
@@ -37,6 +39,7 @@ function QuranTextViewerContent({ onClose }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const scrollContainerRef = useRef(null);
   const ayahRefs = useRef({});
+  const currentAyahRef = useRef(0);
   // Escape بيخرج من ملء الشاشة الأول لو كان مفتوح، وبعدين يقفل العارض
   const handleEscape = useCallback(() => {
     if (isFullscreen) {
@@ -60,26 +63,87 @@ function QuranTextViewerContent({ onClose }) {
     [setCurrentTime]
   );
 
-  // تحميل السورة والتوقيتات
-  useEffect(() => {
-    if (currentSurah) {
-      loadSurahData();
+  const scrollToAyah = useCallback((ayahNumber) => {
+    const ayahElement = ayahRefs.current[ayahNumber];
+    if (ayahElement && scrollContainerRef.current) {
+      const container = scrollContainerRef.current;
+      const elementTop = ayahElement.offsetTop;
+      const elementHeight = ayahElement.offsetHeight;
+      const containerHeight = container.offsetHeight;
+      
+      container.scrollTo({
+        top: elementTop - containerHeight / 2 + elementHeight / 2,
+        behavior: 'smooth'
+      });
     }
+  }, []);
+
+  // تحميل السورة والتوقيتات مع حارس ضد الـ race conditions
+  useEffect(() => {
+    if (!currentSurah) return;
+
+    let cancelled = false;
+    setIsLoading(true);
+    setCurrentAyah(0);
+    currentAyahRef.current = 0;
+
+    const loadSurahData = async () => {
+      try {
+        // 1️⃣ معلومات القارئ
+        setReciterInfo(quranService.getReciterById(currentReciter));
+
+        // 2️⃣ النص القرآني + 3️⃣ توقيتات الآيات بالتوازي
+        const [textData, preciseTimings] = await Promise.all([
+          quranService.getSurahText(currentSurah.number),
+          quranService.getTimings(currentSurah.number, currentReciter)
+        ]);
+
+        if (cancelled) return;
+
+        if (textData && textData.ayahs) {
+          setAyahs(textData.ayahs);
+        }
+        setTimings(preciseTimings || []);
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Error loading surah data:', error);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadSurahData();
+
+    return () => {
+      cancelled = true;
+    };
   }, [currentSurah, currentReciter]);
 
-  // تحديث الآية الحالية بناءً على الوقت
+  // تحديث الآية الحالية بناءً على الوقت (بدون re-render مع كل 100ms)
   useEffect(() => {
-    if (timings.length > 0 && currentTime >= 0) {
-      // TimingProvider بيوحّد الترقيم على ترقيم المصحف قبل ما يوصل هنا،
-      // فالرقم ده = numberInSurah مباشرةً (و 0 يعني بسملة/استعاذة)
-      const ayahNumber = quranService.findCurrentAyah(currentTime, timings);
+    if (timings.length === 0) return;
 
-      if (ayahNumber !== currentAyah) {
+    const syncAyah = (time) => {
+      if (time < 0) return;
+      const ayahNumber = quranService.findCurrentAyah(time, timings);
+      if (ayahNumber !== currentAyahRef.current) {
+        currentAyahRef.current = ayahNumber;
         setCurrentAyah(ayahNumber);
         scrollToAyah(ayahNumber);
       }
-    }
-  }, [currentTime, timings, currentAyah]);
+    };
+
+    syncAyah(usePlayerStore.getState().currentTime);
+
+    return usePlayerStore.subscribe((state, prevState) => {
+      if (state.currentTime !== prevState.currentTime) {
+        syncAyah(state.currentTime);
+      }
+    });
+  }, [timings, scrollToAyah]);
 
   // قفل المربع لما تضغط برة
   useEffect(() => {
@@ -97,47 +161,7 @@ function QuranTextViewerContent({ onClose }) {
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [onClose, isFullscreen]);
-
-  const loadSurahData = async () => {
-    if (!currentSurah) return;
-    
-    setIsLoading(true);
-    
-    try {
-      // 1️⃣ معلومات القارئ
-      setReciterInfo(quranService.getReciterById(currentReciter));
-
-      // 2️⃣ النص القرآني
-      const textData = await quranService.getSurahText(currentSurah.number);
-      if (textData && textData.ayahs) {
-        setAyahs(textData.ayahs);
-      }
-
-      // 3️⃣ توقيتات الآيات
-      const preciseTimings = await quranService.getTimings(currentSurah.number, currentReciter);
-      setTimings(preciseTimings || []);
-    } catch (error) {
-      console.error('Error loading surah data:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const scrollToAyah = (ayahNumber) => {
-    const ayahElement = ayahRefs.current[ayahNumber];
-    if (ayahElement && scrollContainerRef.current) {
-      const container = scrollContainerRef.current;
-      const elementTop = ayahElement.offsetTop;
-      const elementHeight = ayahElement.offsetHeight;
-      const containerHeight = container.offsetHeight;
-      
-      container.scrollTo({
-        top: elementTop - containerHeight / 2 + elementHeight / 2,
-        behavior: 'smooth'
-      });
-    }
-  };
+  }, [onClose, isFullscreen, textViewerRef]);
 
   // توقيت الآية اللي بتتقري دلوقتي - منه بنجيب الـ polygon
   const activeTiming = timings.find((t) => t.ayah === currentAyah);
@@ -154,7 +178,7 @@ function QuranTextViewerContent({ onClose }) {
         style={{ animation: 'fadeIn 0.2s ease-out' }}
       />
       
-      {/* Popup على اليمين */}
+      {/* Popup على اليمين - متجاوب على الموبايل */}
       <div 
         ref={textViewerRef}
         role="dialog"
@@ -164,7 +188,7 @@ function QuranTextViewerContent({ onClose }) {
         className={
           isFullscreen
             ? 'fixed inset-0 bg-spotify-gray z-50 flex flex-col pointer-events-auto'
-            : `fixed bottom-24 left-6 ${mode === 'mushaf' ? 'w-[560px]' : 'w-[500px]'} max-h-[80vh] bg-spotify-gray/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700/50 z-50 flex flex-col animate-slideUp pointer-events-auto`
+            : `fixed bottom-24 inset-x-3 md:inset-x-auto md:left-6 ${mode === 'mushaf' ? 'md:w-[560px]' : 'md:w-[500px]'} max-h-[80vh] bg-spotify-gray/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700/50 z-50 flex flex-col animate-slideUp pointer-events-auto`
         }
         style={
           isFullscreen

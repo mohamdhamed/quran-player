@@ -21,7 +21,6 @@ describe('QuranService', () => {
       'getTimings',
       'findCurrentAyah',
       'search',
-      'semanticSearch',
       'clearAllCaches',
       'getCacheInfo'
     ];

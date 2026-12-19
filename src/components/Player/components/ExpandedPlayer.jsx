@@ -41,7 +41,7 @@ function ExpandedPlayer({
 
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [isOpen, onClose]);
+    }, [isOpen, onClose, expandedRef]);
 
     if (!isOpen || !currentSurah) return null;
 
@@ -60,7 +60,7 @@ function ExpandedPlayer({
                 aria-modal="true"
                 aria-label={`المشغل الموسع - سورة ${currentSurah?.name || ''}`}
                 tabIndex={-1}
-                className="fixed bottom-24 right-6 w-96 bg-spotify-gray/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700/50 z-50 animate-slideUp pointer-events-auto"
+                className="fixed bottom-24 inset-x-3 md:inset-x-auto md:right-6 md:w-96 bg-spotify-gray/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700/50 z-50 animate-slideUp pointer-events-auto"
                 style={{
                     animation: 'slideUpScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
                     boxShadow: '0 -10px 40px rgba(0,0,0,0.5), 0 0 100px rgba(29, 185, 84, 0.1)'

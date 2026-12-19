@@ -279,4 +279,64 @@ describe('Player Store', () => {
       expect(usePlayerStore.getState().currentSurah).toEqual(mockSurah1);
     });
   });
+
+  describe('nextSurah & repeatMode & autoplay', () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+      usePlayerStore.setState({
+        queue: [mockSurah1, mockSurah2],
+        currentSurah: mockSurah1,
+        isPlaying: true,
+        repeatMode: 'none',
+        autoplay: true,
+        currentTime: 50,
+        savedTime: 50,
+        recentlyPlayed: []
+      });
+    });
+
+    it('يعيد تشغيل نفس السورة فعلياً في وضع repeatMode === one', () => {
+      usePlayerStore.setState({ repeatMode: 'one' });
+
+      usePlayerStore.getState().nextSurah({ auto: true });
+
+      const state = usePlayerStore.getState();
+      expect(audioPlayer.seek).toHaveBeenCalledWith(0);
+      expect(audioPlayer.resume).toHaveBeenCalled();
+      expect(state.currentSurah).toEqual(mockSurah1);
+      expect(state.currentTime).toBe(0);
+      expect(state.savedTime).toBe(0);
+      expect(state.isPlaying).toBe(true);
+    });
+
+    it('يوقف التشغيل عند انتهاء السورة تلقائياً لو autoplay مقفول', () => {
+      usePlayerStore.setState({ autoplay: false, repeatMode: 'none' });
+
+      usePlayerStore.getState().nextSurah({ auto: true });
+
+      const state = usePlayerStore.getState();
+      expect(state.isPlaying).toBe(false);
+      expect(state.currentSurah).toEqual(mockSurah1);
+    });
+
+    it('ينتقل للسورة التالية عند الضغط اليدوي حتى لو autoplay مقفول ويحدّث recentlyPlayed', () => {
+      usePlayerStore.setState({ autoplay: false, repeatMode: 'none' });
+
+      usePlayerStore.getState().nextSurah();
+
+      const state = usePlayerStore.getState();
+      expect(state.currentSurah).toEqual(mockSurah2);
+      expect(state.isPlaying).toBe(true);
+      expect(state.recentlyPlayed[0]).toEqual(mockSurah2);
+    });
+
+    it('يحفظ الموضع عبر savePosition ويصفره عند تشغيل سورة جديدة', () => {
+      usePlayerStore.getState().savePosition(125.7);
+      expect(usePlayerStore.getState().savedTime).toBe(125);
+
+      usePlayerStore.getState().playSurah(mockSurah2);
+      expect(usePlayerStore.getState().savedTime).toBe(0);
+      expect(usePlayerStore.getState().currentTime).toBe(0);
+    });
+  });
 });
