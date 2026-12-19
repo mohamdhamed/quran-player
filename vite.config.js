@@ -23,9 +23,9 @@ export default defineConfig({
       manifest: {
         name: 'مشغل القرآن الكريم',
         short_name: 'القرآن',
-        description: 'مشغل قرآن حديث مستوحى من Spotify',
-        theme_color: '#1DB954',
-        background_color: '#000000',
+        description: 'مشغل قرآن كريم هادئ بتزامن المصحف والتفسير والاستماع بدون نت',
+        theme_color: '#C8A253',
+        background_color: '#0E1110',
         display: 'standalone',
         orientation: 'portrait',
         dir: 'rtl',

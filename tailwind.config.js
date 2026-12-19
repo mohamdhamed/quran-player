@@ -55,7 +55,7 @@ export default {
       },
       fontFamily: {
         arabic: ['Amiri', 'serif'],
-        sans: ['Cairo', 'system-ui', 'sans-serif']
+        sans: ['IBM Plex Sans Arabic', 'system-ui', 'sans-serif']
       },
       fontSize: {
         // مقاسات نص المصحف - أكبر وبتباعد أوسع من نص الواجهة

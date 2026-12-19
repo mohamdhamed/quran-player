@@ -16,11 +16,12 @@ const Settings = lazy(() => import('./pages/Settings'));
 const SmartSearch = lazy(() => import('./pages/SmartSearch'));
 // شاشة تشخيص الصوت - مش في القوايم، بتتفتح بالرابط لما فيه مشكلة
 const Diagnostics = lazy(() => import('./pages/Diagnostics'));
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Settings as SettingsIcon } from 'lucide-react';
+import BrandLogo from './components/UI/BrandLogo';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaSession } from './hooks/useMediaSession';
 import { useTheme } from './hooks/useTheme';
-import { useLanguage } from './i18n';
+import { useLanguage, useTranslation } from './i18n';
 import { useOfflineStore } from './store/offlineStore';
 
 // Map routes to page IDs for navigation state
@@ -46,7 +47,7 @@ const pageToRoute = {
 function PageLoader() {
   return (
     <div className="flex items-center justify-center py-32" role="status" aria-live="polite">
-      <div className="w-10 h-10 border-4 border-gray-700 border-t-spotify-green rounded-full animate-spin"></div>
+      <div className="w-10 h-10 border-4 border-gray-700 border-t-accent rounded-full animate-spin"></div>
       <span className="sr-only">جاري التحميل</span>
     </div>
   );
@@ -56,6 +57,7 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
 
   // Toast notifications
   const { toasts, dismiss } = useToast();
@@ -86,23 +88,42 @@ function App() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-black text-white">
+    <div className="h-screen flex flex-col bg-surface text-content">
       {/* Toast Notifications */}
       <ToastContainer toasts={toasts} onDismiss={dismiss} />
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Mobile Menu Button */}
+      {/* Mobile Top Header — بديل نظيف للزرار العائم اللي كان بيغطي عناوين الصفحات */}
+      <header className="md:hidden flex items-center justify-between px-4 h-14 bg-surface-raised border-b border-gray-700/50 flex-shrink-0 z-20">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="p-2 -ms-1 rounded-lg text-content hover:bg-surface-overlay transition-colors"
+            aria-label={t('القائمة')}
+          >
+            {isSidebarOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+          <BrandLogo size={24} />
+          <span className="font-bold text-base text-content">{t('مشغل القرآن')}</span>
+        </div>
         <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="md:hidden fixed top-4 right-4 z-50 bg-spotify-green text-on-accent p-2 rounded-full shadow-lg"
-          aria-label="Toggle Menu"
+          type="button"
+          onClick={() => setCurrentPage('settings')}
+          className={`p-2 rounded-lg transition-colors ${
+            currentPage === 'settings'
+              ? 'text-accent bg-accent/15'
+              : 'text-content-secondary hover:text-content hover:bg-surface-overlay'
+          }`}
+          aria-label={t('الإعدادات')}
         >
-          {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
+          <SettingsIcon size={20} />
         </button>
+      </header>
 
-        {/* Sidebar - Hidden on mobile by default */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar - فوق الـ PlayerBar والـ BottomNav لما يتفتح على الموبايل */}
         <div className={`
-          fixed md:relative inset-y-0 right-0 z-40
+          fixed md:relative inset-y-0 right-0 z-50 md:z-auto
           transform transition-transform duration-300 ease-in-out
           ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full md:translate-x-0'}
         `}>
@@ -115,18 +136,14 @@ function App() {
         {/* Overlay for mobile sidebar */}
         {isSidebarOpen && (
           <div
-            className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-30"
+            className="md:hidden fixed inset-0 bg-black/60 z-40"
             onClick={() => setIsSidebarOpen(false)}
           />
         )}
 
         {/* Main Content */}
-        {/*
-          المسافة تحت لازم تسع شريط المشغل وشريط التنقل مع بعض، وإلا
-          آخر سورة في القايمة بتفضل مختفية وراهم
-        */}
         <main
-          className="flex-1 overflow-y-auto bg-gradient-to-b from-spotify-gray to-black relative"
+          className="flex-1 overflow-y-auto bg-gradient-to-b from-surface-raised via-surface to-surface relative"
           style={{ paddingBottom: 'calc(var(--bottom-nav-height) + var(--player-bar-height))' }}
         >
           {/* طبقة النقش - معرّفة في globals.css */}

@@ -232,6 +232,16 @@ export const en = {
   'بدء التكرار': 'Start loop',
   'إيقاف التكرار': 'Stop loop',
   'الانتقال إلى هذه الآية': 'Jump to this verse',
+  'تلاوة وتدبر': 'Recitation & Reflection',
+  'الإصدار 2.0': 'Version 2.0',
+  'القائمة': 'Menu',
+  'اختر سورة للبدء': 'Choose a surah to start',
+  'قارئ': 'reciters',
+  'إضافة لقائمة تشغيل': 'Add to playlist',
+  '• mp3quran.net - التلاوات الصوتية وتوقيتات الآيات والمصحف':
+    '• mp3quran.net - Audio recitations, verse timings & Mushaf pages',
+  '• api.alquran.cloud - نص القرآن الكريم والتفسير الميسر':
+    '• api.alquran.cloud - Quran text & Tafsir Al-Muyassar',
   'اختصارات لوحة المفاتيح': 'Keyboard shortcuts',
   '💡 نصيحة:': '💡 Tip:',
   '💡 استخدم اختصارات لوحة المفاتيح للتحكم السريع بالمشغل دون استخدام الماوس':

@@ -168,7 +168,7 @@ export default function Favorites() {
                     }}
                     aria-label={`إزالة سورة ${surah.name} من المفضلة`}
                   >
-                    <Heart size={20} fill="#1DB954" />
+                    <Heart size={20} fill="#C8A253" />
                   </button>
                 </div>
               </div>

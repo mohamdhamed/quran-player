@@ -2,7 +2,7 @@
 
 /* Custom focus ring for better visibility */
 *:focus-visible {
-  outline: 2px solid #1DB954;
+  outline: 2px solid #C8A253;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -15,38 +15,38 @@
 /* Enhanced focus for buttons */
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #1DB954;
+  outline: 2px solid #C8A253;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(29, 185, 84, 0.2);
+  box-shadow: 0 0 0 4px rgba(200, 162, 83, 0.2);
 }
 
 /* Focus for interactive cards */
 .surah-card:focus-visible {
-  outline: 3px solid #1DB954;
+  outline: 3px solid #C8A253;
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(29, 185, 84, 0.15);
+  box-shadow: 0 0 0 6px rgba(200, 162, 83, 0.15);
   transform: translateY(-4px) scale(1.01);
 }
 
 /* Focus for sidebar items */
 .sidebar-item:focus-visible {
-  outline: 2px solid #1DB954;
+  outline: 2px solid #C8A253;
   outline-offset: -2px;
-  background-color: rgba(29, 185, 84, 0.1);
+  background-color: rgba(200, 162, 83, 0.1);
 }
 
 /* Focus for input fields */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #1DB954;
+  outline: 2px solid #C8A253;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(29, 185, 84, 0.15);
+  box-shadow: 0 0 0 4px rgba(200, 162, 83, 0.15);
 }
 
 /* Focus for range sliders */
 input[type="range"]:focus-visible {
-  outline: 2px solid #1DB954;
+  outline: 2px solid #C8A253;
   outline-offset: 4px;
 }
 
@@ -55,7 +55,7 @@ input[type="range"]:focus-visible {
   position: absolute;
   top: -40px;
   left: 0;
-  background: #1DB954;
+  background: #C8A253;
   color: white;
   padding: 8px 16px;
   text-decoration: none;
@@ -75,19 +75,19 @@ input[type="range"]:focus-visible {
 @media (prefers-contrast: high) {
   *:focus-visible {
     outline-width: 3px;
-    outline-color: #1DB954;
+    outline-color: #C8A253;
   }
   
   button:focus-visible,
   a:focus-visible {
     outline-width: 3px;
-    box-shadow: 0 0 0 6px rgba(29, 185, 84, 0.3);
+    box-shadow: 0 0 0 6px rgba(200, 162, 83, 0.3);
   }
 }
 
 /* Keyboard navigation helper */
 .keyboard-user *:focus {
-  outline: 2px solid #1DB954;
+  outline: 2px solid #C8A253;
   outline-offset: 2px;
 }
 

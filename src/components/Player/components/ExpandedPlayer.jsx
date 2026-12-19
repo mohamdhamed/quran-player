@@ -4,6 +4,8 @@ import PropTypes from 'prop-types';
 import WaveAnimation from '../../UI/WaveAnimation';
 import PlayerControls from './PlayerControls';
 import ProgressBar from './ProgressBar';
+import ReciterSelector from '../ReciterSelector';
+import SleepTimerMenu from './SleepTimerMenu';
 import { useModal } from '../../../hooks/useModal';
 import { useTranslation } from '../../../i18n';
 
@@ -49,7 +51,7 @@ function ExpandedPlayer({
         <>
             {/* Overlay */}
             <div
-                className="fixed inset-0 bg-black/20 z-40 animate-fadeIn pointer-events-none"
+                className="fixed inset-0 bg-black/50 z-40 animate-fadeIn pointer-events-none"
                 style={{ animation: 'fadeIn 0.2s ease-out' }}
             />
 
@@ -60,10 +62,11 @@ function ExpandedPlayer({
                 aria-modal="true"
                 aria-label={`المشغل الموسع - سورة ${currentSurah?.name || ''}`}
                 tabIndex={-1}
-                className="fixed bottom-24 inset-x-3 md:inset-x-auto md:right-6 md:w-96 bg-spotify-gray/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700/50 z-50 animate-slideUp pointer-events-auto"
+                className="fixed inset-x-3 md:inset-x-auto md:right-6 md:w-96 bg-surface-raised rounded-2xl shadow-2xl border border-gray-700/70 z-50 animate-slideUp pointer-events-auto"
                 style={{
+                    bottom: 'calc(var(--bottom-nav-height) + var(--player-bar-height) + 0.5rem)',
                     animation: 'slideUpScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                    boxShadow: '0 -10px 40px rgba(0,0,0,0.5), 0 0 100px rgba(29, 185, 84, 0.1)'
+                    boxShadow: '0 -10px 40px rgba(0,0,0,0.45), 0 0 60px rgba(200, 162, 83, 0.1)'
                 }}
             >
                 <div className="p-6">
@@ -141,6 +144,12 @@ function ExpandedPlayer({
                                     />
                                 </button>
                             </PlayerControls>
+                        </div>
+
+                        {/* Reciter & Sleep Timer — مهمة جداً على الموبايل */}
+                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-gray-700/50">
+                            <ReciterSelector />
+                            <SleepTimerMenu />
                         </div>
                     </div>
                 </div>

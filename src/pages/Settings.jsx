@@ -252,46 +252,47 @@ const Settings = memo(function Settings() {
         </section>
 
         {/* Playback Speed */}
-        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all hover:shadow-xl hover:shadow-spotify-green/10 animate-slideUp">
+        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all animate-slideUp">
           <div className="flex items-center gap-3 mb-4">
-            <Gauge className="text-spotify-green transition-transform hover:scale-110" size={24} />
+            <Gauge className="text-accent" size={24} />
             <h2 className="text-2xl font-bold">{t('سرعة التشغيل')}</h2>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {speeds.map((speed) => (
-              <button
-                key={speed.value}
-                onClick={() => setPlaybackSpeed(speed.value)}
-                className={`p-4 rounded-lg text-center transition-all duration-300 hover-lift ${
-                  playbackSpeed === speed.value
-                    ? 'bg-spotify-green text-on-accent shadow-lg shadow-spotify-green/30 scale-105'
-                    : 'bg-spotify-gray hover:bg-gray-700'
-                }`}
-              >
-                <div className="text-3xl mb-2">{speed.icon}</div>
-                <p className="font-semibold text-sm">{t(speed.label).split(' - ')[0]}</p>
-                <p className="text-xs opacity-70 mt-1">{t(speed.label).split(' - ')[1]}</p>
-                {playbackSpeed === speed.value && (
-                  <div className="mt-2 w-6 h-6 bg-white rounded-full flex items-center justify-center mx-auto animate-scaleIn">
-                    <span className="text-spotify-green text-lg">✓</span>
-                  </div>
-                )}
-              </button>
-            ))}
+            {speeds.map((speed) => {
+              const isSelected = playbackSpeed === speed.value;
+              const [rateText, descText] = t(speed.label).split(' - ');
+              return (
+                <button
+                  key={speed.value}
+                  type="button"
+                  onClick={() => setPlaybackSpeed(speed.value)}
+                  className={`p-4 rounded-xl text-center transition-all duration-200 border ${
+                    isSelected
+                      ? 'bg-accent text-on-accent border-accent shadow-md'
+                      : 'bg-surface-raised border-gray-700/50 hover:border-accent/40 text-content'
+                  }`}
+                >
+                  <p className="font-bold text-xl">{rateText}</p>
+                  <p className={`text-xs mt-1 ${isSelected ? 'text-on-accent/90 font-medium' : 'text-content-secondary'}`}>
+                    {descText}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </section>
 
         {/* Volume Control */}
-        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all hover:shadow-xl hover:shadow-spotify-green/10 animate-slideUp">
+        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all animate-slideUp">
           <div className="flex items-center gap-3 mb-6">
-            <Volume2 className="text-spotify-green transition-transform hover:scale-110" size={24} />
+            <Volume2 className="text-accent" size={24} />
             <h2 className="text-2xl font-bold">{t('مستوى الصوت')}</h2>
           </div>
           
           <div className="space-y-4">
             <div className="flex items-center gap-4">
-              <Volume2 size={20} className="text-gray-400" />
+              <Volume2 size={20} className="text-content-secondary" />
               <input
                 type="range"
                 min="0"
@@ -299,12 +300,12 @@ const Settings = memo(function Settings() {
                 step="0.01"
                 value={volume}
                 onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className="flex-1 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-spotify-green"
+                className="flex-1 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-accent"
                 style={{
-                  background: `linear-gradient(to left, #1DB954 ${volume * 100}%, #4b5563 ${volume * 100}%)`
+                  background: `linear-gradient(to left, rgb(var(--accent)) ${volume * 100}%, rgb(var(--gray-600)) ${volume * 100}%)`
                 }}
               />
-              <span className="text-lg font-bold w-16 text-center bg-spotify-green/20 px-3 py-1 rounded-full">
+              <span className="text-lg font-bold w-16 text-center bg-accent/15 text-accent px-3 py-1 rounded-full">
                 {Math.round(volume * 100)}%
               </span>
             </div>
@@ -596,7 +597,7 @@ const Settings = memo(function Settings() {
               </div>
               <div className="bg-spotify-gray p-4 rounded-lg text-center">
                 <p className="text-gray-400 text-sm mb-1">{t('عدد القراء')}</p>
-                <p className="text-white font-bold text-lg">{t('5 قراء')}</p>
+                <p className="text-white font-bold text-lg">{reciters.length} {t('قارئ')}</p>
               </div>
               <div className="bg-spotify-gray p-4 rounded-lg text-center">
                 <p className="text-gray-400 text-sm mb-1">{t('عدد السور')}</p>
@@ -608,8 +609,8 @@ const Settings = memo(function Settings() {
             <div className="bg-spotify-gray p-4 rounded-lg">
               <p className="font-semibold mb-3">{t('التقنيات المستخدمة:')}</p>
               <div className="flex flex-wrap gap-2">
-                {['React 18', 'Vite', 'Tailwind CSS', 'Zustand', 'Howler.js', 'PWA'].map((tech) => (
-                  <span key={tech} className="bg-spotify-green/20 text-spotify-green px-3 py-1 rounded-full text-xs font-semibold">
+                {['React 18', 'Vite', 'Tailwind CSS', 'Zustand', 'Howler.js', 'IndexedDB', 'PWA'].map((tech) => (
+                  <span key={tech} className="bg-accent/15 text-accent px-3 py-1 rounded-full text-xs font-semibold">
                     {tech}
                   </span>
                 ))}
@@ -620,9 +621,8 @@ const Settings = memo(function Settings() {
             <div className="bg-spotify-gray p-4 rounded-lg">
               <p className="font-semibold mb-2">{t('الشكر والتقدير:')}</p>
               <ul className="text-sm text-gray-400 space-y-1">
-                <li>{t('• mp3quran.net - مصدر التلاوات الصوتية')}</li>
-                <li>{t('• api.alquran.cloud - بيانات القرآن الكريم')}</li>
-                <li>{t('• api.qurani.ai - التزامن الدقيق للآيات')}</li>
+                <li>{t('• mp3quran.net - التلاوات الصوتية وتوقيتات الآيات والمصحف')}</li>
+                <li>{t('• api.alquran.cloud - نص القرآن الكريم والتفسير الميسر')}</li>
               </ul>
             </div>
 

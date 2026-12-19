@@ -24,112 +24,88 @@
  * [data-theme="light"] وخلاص - من غير لمس أي مكوّن.
  */
 :root {
-  /* الأسطح */
-  --surface-base: 0 0 0;
-  --surface-raised: 18 18 18;
-  --surface-overlay: 40 40 40;
+  /* هوية «مصحف ومسك» — الوضع الداكن (فحم دافئ + ذهبي مطفي) */
+  --surface-base: 14 17 16;        /* #0E1110 */
+  --surface-raised: 22 26 24;      /* #161A18 */
+  --surface-overlay: 33 38 35;     /* #212623 */
 
-  /* النصوص */
-  --content-primary: 255 255 255;
-  --content-secondary: 156 163 175; /* تباين 7:1 على الأسود */
-  --content-muted: 107 114 128; /* للزخرفة فقط - تحت معيار WCAG للنصوص */
+  /* النصوص — كريمي دافئ مريح للعين ليلاً */
+  --content-primary: 245 241 232;  /* #F5F1E8 */
+  --content-secondary: 168 164 154;/* #A8A49A */
+  --content-muted: 118 115 108;    /* #76736C */
 
-  /* اللون المميز */
-  --accent: 29 185 84;
-  --accent-hover: 26 163 74;
-  /* لون النص فوق خلفية خضراء: الأسود على الأخضر الفاتح = 8:1،
-     بينما الأبيض عليه 2.6:1 وراسب */
-  --on-accent: 0 0 0;
+  /* اللون المميز — ذهبي مطفي مستوحى من تذهيب المصحف */
+  --accent: 200 162 83;            /* #C8A253 */
+  --accent-hover: 214 179 104;     /* #D6B368 */
+  /* لون النص فوق خلفية accent: حبر فحمي على الذهبي لتباين عالي */
+  --on-accent: 18 16 12;
 
   /* تمييز نوع السورة */
-  --meccan: 96 165 250;
-  --medinan: 74 222 128;
+  --meccan: 200 162 83;            /* ذهبي دافئ */
+  --medinan: 109 174 143;          /* زمردي هادئ */
 
-  /*
-   * ارتفاع شريط التنقل السفلي.
-   *
-   * الشريط ده بيظهر على الموبايل بس، وشريط المشغل لازم يقف فوقه مش
-   * عليه - الاتنين كانوا bottom-0 والمشغل z-50 والتنقل z-30، فالمشغل
-   * كان قاعد على الأيقونات ومغطيها بطبقته نص الشفافة.
-   *
-   * صفر على الشاشات الكبيرة لأن الشريط بيختفي أصلاً (md:hidden).
-   */
+  /* ارتفاع شريط التنقل السفلي على الموبايل */
   --bottom-nav-height: 0px;
 
-  /*
-   * ارتفاع شريط المشغل. على الموبايل بيتقسم لتلات صفوف فوق بعض
-   * (بيانات السورة، الأزرار، الصوت) فبيطلع أطول بكتير.
-   * المحتوى بيسيب المسافة دي تحته عشان آخر سورة ماتختفيش وراه.
-   */
-  --player-bar-height: 7rem;
+  /* ارتفاع شريط المشغل */
+  --player-bar-height: 6rem;
 
-  /*
-   * سلّم الرمادي و أبيض/أسود مربوطين بالمتغيرات كمان.
-   * السبب: 192 استخدام لـ gray-* و 108 لـ white/black في المكوّنات،
-   * وتعديلهم واحد واحد مستحيل. كده بيتقلبوا مع الثيم من غير أي تعديل.
-   * القيم دي هي قيم Tailwind الافتراضية بالظبط، فالشكل ما اتغيرش.
-   */
-  --gray-300: 209 213 219;
-  --gray-400: 156 163 175;
-  --gray-500: 107 114 128;
-  --gray-600: 75 85 99;
-  --gray-700: 55 65 81;
-  --gray-800: 31 41 55;
-  --gray-900: 17 24 39;
-  --white: 255 255 255;
-  --black: 0 0 0;
+  /* سلّم الرمادي الدافئ (متناغم مع الفحم الدافئ بدل الرمادي البارد) */
+  --gray-300: 214 210 201;
+  --gray-400: 168 164 154;
+  --gray-500: 122 118 110;
+  --gray-600: 78 82 78;
+  --gray-700: 52 57 54;
+  --gray-800: 33 38 35;
+  --gray-900: 20 24 22;
+  --white: 245 241 232;
+  --black: 14 17 16;
 
   color-scheme: dark;
 }
 
 /*
- * الثيم الفاتح
- * الأدوار بتتقلب: 300-400 (نصوص) بتغمق، و 600-900 (أسطح) بتفتح.
- * كل القيم متأكد إنها فوق 4.5:1 للنصوص.
+ * الثيم الفاتح — ورق مصحف كريمي دافئ + حبر فحمي + برونزي ذهبي
  */
 :root[data-theme='light'] {
-  --surface-base: 250 249 246;
-  --surface-raised: 255 255 255;
-  --surface-overlay: 237 234 228;
+  --surface-base: 248 244 236;     /* #F8F4EC ورق مصحف كريمي */
+  --surface-raised: 255 253 249;   /* #FFFDF9 */
+  --surface-overlay: 239 233 220;  /* #EFE9DC */
 
-  --content-primary: 24 24 27;
-  --content-secondary: 82 92 104;
-  --content-muted: 113 122 133;
+  --content-primary: 28 31 29;     /* #1C1F1D حبر فحمي */
+  --content-secondary: 92 90 84;   /* #5C5A54 */
+  --content-muted: 128 124 116;
 
-  /* أغمق من أخضر الثيم الداكن عشان يفضل مقروء على خلفية فاتحة */
-  --accent: 21 128 61;
-  --accent-hover: 15 106 50;
-  /* الأخضر الغامق هنا، فالأبيض هو اللي بيدي تباين كافي فوقه */
-  --on-accent: 255 255 255;
+  /* برونزي ذهبي داكن لتباين WCAG AA+ على الورق الكريمي */
+  --accent: 148 111 38;            /* #946F26 */
+  --accent-hover: 124 92 29;       /* #7C5C1D */
+  --on-accent: 255 253 249;
 
-  --meccan: 29 78 216;
-  --medinan: 21 128 61;
+  --meccan: 148 111 38;
+  --medinan: 31 111 84;
 
-  --gray-300: 71 85 105;
-  --gray-400: 82 92 104;
-  --gray-500: 100 116 139;
-  --gray-600: 203 213 225;
-  --gray-700: 226 232 240;
-  --gray-800: 241 245 249;
-  --gray-900: 248 250 252;
+  --gray-300: 74 72 67;
+  --gray-400: 98 95 88;
+  --gray-500: 128 124 116;
+  --gray-600: 206 199 186;
+  --gray-700: 224 218 205;
+  --gray-800: 239 233 220;
+  --gray-900: 248 244 236;
 
-  --white: 24 24 27;
-  --black: 250 249 246;
+  --white: 28 31 29;
+  --black: 248 244 236;
 
   color-scheme: light;
 }
 
 /*
- * 767px هو نفس حد md في Tailwind - تحته شريط التنقل ظاهر وله ارتفاع،
- * وفوقه بيختفي. لازم القيمتين يفضلوا متطابقين مع md:hidden اللي على
- * الشريط نفسه.
+ * 767px هو نفس حد md في Tailwind
  */
 @media (max-width: 767px) {
   :root {
-    /* الشريط اتقاس 78px من غير المساحة الآمنة - و 4.5rem + 0.5rem
-       بيدوا 80px، يعني بشعرة زيادة عشان مايركبش عليه */
-    --bottom-nav-height: calc(4.5rem + max(env(safe-area-inset-bottom), 0.5rem));
-    --player-bar-height: 14rem;
+    --bottom-nav-height: calc(4.25rem + max(env(safe-area-inset-bottom), 0.5rem));
+    /* Mini Player في صف واحد بدل 4 صفوف */
+    --player-bar-height: 4.5rem;
   }
 }
 
@@ -397,7 +373,7 @@
 
   .play-button:hover {
     transform: scale(1.1);
-    box-shadow: 0 5px 15px rgba(29, 185, 84, 0.4);
+    box-shadow: 0 5px 15px rgba(200, 162, 83, 0.4);
   }
 
   .play-button-sm {
@@ -407,7 +383,7 @@
 
   .play-button-sm:hover {
     transform: scale(1.1) rotate(12deg);
-    box-shadow: 0 5px 15px rgba(29, 185, 84, 0.4);
+    box-shadow: 0 5px 15px rgba(200, 162, 83, 0.4);
   }
 
   /* Input range slider */
@@ -578,11 +554,11 @@
 
   0%,
   100% {
-    box-shadow: 0 0 5px rgba(29, 185, 84, 0.5);
+    box-shadow: 0 0 5px rgba(200, 162, 83, 0.5);
   }
 
   50% {
-    box-shadow: 0 0 20px rgba(29, 185, 84, 0.8), 0 0 30px rgba(29, 185, 84, 0.6);
+    box-shadow: 0 0 20px rgba(200, 162, 83, 0.8), 0 0 30px rgba(200, 162, 83, 0.6);
   }
 }
 
@@ -698,7 +674,7 @@
 /* Loading Spinner */
 .loading-spinner {
   border: 3px solid rgba(255, 255, 255, 0.1);
-  border-top-color: #1DB954;
+  border-top-color: #C8A253;
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -737,7 +713,7 @@
 
 .hover-lift:hover {
   transform: translateY(-6px) scale(1.01);
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(29, 185, 84, 0.15);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(200, 162, 83, 0.15);
 }
 
 .hover-lift:active {
@@ -755,7 +731,7 @@
 /* Custom Scrollbar */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(29, 185, 84, 0.5) rgba(255, 255, 255, 0.05);
+  scrollbar-color: rgba(200, 162, 83, 0.5) rgba(255, 255, 255, 0.05);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -769,17 +745,17 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(29, 185, 84, 0.5);
+  background: rgba(200, 162, 83, 0.5);
   border-radius: 10px;
   transition: background 0.3s ease;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(29, 185, 84, 0.8);
+  background: rgba(200, 162, 83, 0.8);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:active {
-  background: rgb(29, 185, 84);
+  background: rgb(200, 162, 83);
 }
 
 /* Sound Wave Animation */

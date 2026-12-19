@@ -269,7 +269,7 @@ function QuranTextViewerContent({ onClose }) {
         style={{ animation: 'fadeIn 0.2s ease-out' }}
       />
       
-      {/* Popup على اليمين - متجاوب على الموبايل */}
+      {/* Popup متجاوب: فوق الـ Mini Player على الموبايل وعلى اليسار في الديسكتوب */}
       <div 
         ref={textViewerRef}
         role="dialog"
@@ -278,15 +278,16 @@ function QuranTextViewerContent({ onClose }) {
         tabIndex={-1}
         className={
           isFullscreen
-            ? 'fixed inset-0 bg-spotify-gray z-50 flex flex-col pointer-events-auto'
-            : `fixed bottom-24 inset-x-3 md:inset-x-auto md:left-6 ${mode === 'mushaf' ? 'md:w-[560px]' : 'md:w-[500px]'} max-h-[80vh] bg-spotify-gray/98 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-700/50 z-50 flex flex-col animate-slideUp pointer-events-auto`
+            ? 'fixed inset-0 bg-surface-raised z-50 flex flex-col pointer-events-auto'
+            : `fixed inset-x-2 top-16 md:top-auto md:inset-x-auto md:left-6 ${mode === 'mushaf' ? 'md:w-[560px]' : 'md:w-[500px]'} md:max-h-[78vh] bg-surface-raised rounded-2xl shadow-2xl border border-gray-700/70 z-50 flex flex-col animate-slideUp pointer-events-auto overflow-hidden`
         }
         style={
           isFullscreen
             ? undefined
             : {
+                bottom: 'calc(var(--bottom-nav-height) + var(--player-bar-height) + 0.5rem)',
                 animation: 'slideUpScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                boxShadow: '0 -10px 40px rgba(0,0,0,0.5), 0 0 100px rgba(29, 185, 84, 0.1)'
+                boxShadow: '0 -10px 40px rgba(0,0,0,0.45), 0 0 60px rgba(200, 162, 83, 0.1)'
               }
         }
       >
@@ -566,26 +567,17 @@ function QuranTextViewerContent({ onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-700">
-          <div className="flex items-center justify-between text-sm">
-            <div className="flex items-center gap-2">
-              <Zap className="text-spotify-green" size={16} />
-              <CheckCircle className="text-spotify-green" size={14} />
-              <span className="text-spotify-green font-semibold">
-                {t('تزامن آية بآية • mp3quran.net')}
-              </span>
-            </div>
+        <div className="px-4 py-3 border-t border-gray-700/60 flex-shrink-0 bg-surface-raised">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-accent font-semibold truncate">
+              {reciterInfo ? `${reciterInfo.name} • ${reciterInfo.rewaya || 'حفص عن عاصم'}` : t('تزامن آية بآية • mp3quran.net')}
+            </span>
             {timings.length > 0 && (
-              <div className="text-gray-400">
-                {timings.length} {t('آية موقّتة')} ⚡
-              </div>
+              <span className="text-content-secondary flex-shrink-0">
+                {timings.length} {t('آية موقّتة')}
+              </span>
             )}
           </div>
-          {reciterInfo && (
-            <div className="mt-2 text-xs text-content-secondary">
-              🎙️ القارئ: {reciterInfo.name} • {reciterInfo.rewaya || 'حفص عن عاصم'}
-            </div>
-          )}
         </div>
       </div>
     </>

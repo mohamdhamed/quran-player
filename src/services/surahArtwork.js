@@ -24,8 +24,8 @@ const QUALITY = 0.9;
 const COLORS = {
   backgroundTop: '#0d3021',
   backgroundBottom: '#050607',
-  glow: 'rgba(29, 185, 84, 0.35)',
-  accent: '#1DB954',
+  glow: 'rgba(200, 162, 83, 0.35)',
+  accent: '#C8A253',
   title: '#ffffff',
   subtitle: 'rgba(255, 255, 255, 0.62)'
 };
@@ -83,12 +83,12 @@ function paint(ctx, { title, subtitle, eyebrow }) {
   // وهج أخضر خفيف فوق - بيكسر إحساس المربع الميت
   const glow = ctx.createRadialGradient(SIZE * 0.72, SIZE * 0.2, 0, SIZE * 0.72, SIZE * 0.2, SIZE * 0.7);
   glow.addColorStop(0, COLORS.glow);
-  glow.addColorStop(1, 'rgba(29, 185, 84, 0)');
+  glow.addColorStop(1, 'rgba(200, 162, 83, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, SIZE, SIZE);
 
   // إطار رفيع
-  ctx.strokeStyle = 'rgba(29, 185, 84, 0.28)';
+  ctx.strokeStyle = 'rgba(200, 162, 83, 0.28)';
   ctx.lineWidth = 2;
   ctx.strokeRect(28.5, 28.5, SIZE - 57, SIZE - 57);
 
@@ -113,7 +113,7 @@ function paint(ctx, { title, subtitle, eyebrow }) {
   ctx.fillText(title, SIZE / 2, SIZE * 0.47);
 
   // فاصل صغير
-  ctx.fillStyle = 'rgba(29, 185, 84, 0.5)';
+  ctx.fillStyle = 'rgba(200, 162, 83, 0.5)';
   ctx.fillRect(SIZE / 2 - 40, SIZE * 0.585, 80, 2);
 
   // اسم القارئ

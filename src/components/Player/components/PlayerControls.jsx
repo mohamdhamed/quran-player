@@ -42,18 +42,48 @@ function PlayerControls({
         return 'بدون تكرار';
     };
 
-    const buttonPadding = size === 'compact' ? 'p-1.5' : 'p-2.5';
-    const playButtonSize = size === 'compact' ? 'w-12 h-12' : 'w-14 h-14';
-    const navIconSize = size === 'compact' ? 20 : 22;
-    const playIconSize = size === 'compact' ? 20 : 24;
-    const navButtonPadding = size === 'compact' ? 'p-1.5' : 'p-3';
+    if (size === 'mini') {
+        return (
+            <div className="flex items-center gap-1">
+                <button
+                    type="button"
+                    onClick={onTogglePlay}
+                    className="w-10 h-10 bg-accent text-on-accent hover:bg-accent-hover active:scale-95 rounded-full flex items-center justify-center transition-all shadow-md"
+                    title={isPlaying ? t('إيقاف') : t('تشغيل')}
+                    aria-label={isPlaying ? t('إيقاف مؤقت') : t('تشغيل')}
+                >
+                    {isPlaying ? (
+                        <Pause size={18} fill="currentColor" />
+                    ) : (
+                        <Play size={18} className="mr-0.5" fill="currentColor" />
+                    )}
+                </button>
+                <button
+                    type="button"
+                    onClick={onNextSurah}
+                    className="p-2 hover:bg-surface-overlay rounded-lg transition-colors text-content-secondary hover:text-content"
+                    title={t('التالي')}
+                    aria-label={t('السورة التالية')}
+                >
+                    <SkipForward size={18} />
+                </button>
+            </div>
+        );
+    }
+
+    const buttonPadding = size === 'compact' ? 'p-1.5' : 'p-2';
+    const playButtonSize = size === 'compact' ? 'w-11 h-11' : 'w-12 h-12';
+    const navIconSize = size === 'compact' ? 19 : 21;
+    const playIconSize = size === 'compact' ? 19 : 22;
+    const navButtonPadding = size === 'compact' ? 'p-1.5' : 'p-2.5';
 
     return (
-        <div className="flex items-center gap-3 md:gap-4 justify-center">
+        <div className="flex items-center gap-2 md:gap-3 justify-center">
             {/* Repeat Button */}
             <button
+                type="button"
                 onClick={onCycleRepeatMode}
-                className={`${buttonPadding} hover:bg-gray-700/60 rounded-xl transition-all hover:scale-110 active:scale-95`}
+                className={`${buttonPadding} hover:bg-surface-overlay rounded-xl transition-colors`}
                 title={getRepeatTitle()}
                 aria-label={getRepeatTitle()}
             >
@@ -62,39 +92,42 @@ function PlayerControls({
 
             {/* Previous Button */}
             <button
+                type="button"
                 onClick={onPreviousSurah}
-                className={`${navButtonPadding} hover:bg-gray-700/60 rounded-xl transition-all group hover:scale-110 active:scale-95`}
+                className={`${navButtonPadding} hover:bg-surface-overlay rounded-xl transition-colors group`}
                 title={t('السابق')}
                 aria-label={t('السورة السابقة')}
             >
-                <SkipBack size={navIconSize} className="text-gray-300 group-hover:text-white transition-colors" />
+                <SkipBack size={navIconSize} className="text-content-secondary group-hover:text-content transition-colors" />
             </button>
 
             {/* Play/Pause Button */}
             <button
+                type="button"
                 onClick={onTogglePlay}
-                className={`${playButtonSize} bg-white hover:scale-105 active:scale-95 rounded-full flex items-center justify-center transition-all duration-200 shadow-2xl hover:shadow-spotify-green/30`}
-                title={isPlaying ? 'إيقاف' : 'تشغيل'}
-                aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
+                className={`${playButtonSize} bg-accent text-on-accent hover:bg-accent-hover hover:scale-105 active:scale-95 rounded-full flex items-center justify-center transition-all duration-200 shadow-lg`}
+                title={isPlaying ? t('إيقاف') : t('تشغيل')}
+                aria-label={isPlaying ? t('إيقاف مؤقت') : t('تشغيل')}
             >
                 {isPlaying ? (
-                    <Pause size={playIconSize} className="text-black" fill="black" />
+                    <Pause size={playIconSize} fill="currentColor" />
                 ) : (
-                    <Play size={playIconSize} className="text-black mr-0.5" fill="black" />
+                    <Play size={playIconSize} className="mr-0.5" fill="currentColor" />
                 )}
             </button>
 
             {/* Next Button */}
             <button
+                type="button"
                 onClick={onNextSurah}
-                className={`${navButtonPadding} hover:bg-gray-700/60 rounded-xl transition-all group hover:scale-110 active:scale-95`}
+                className={`${navButtonPadding} hover:bg-surface-overlay rounded-xl transition-colors group`}
                 title={t('التالي')}
                 aria-label={t('السورة التالية')}
             >
-                <SkipForward size={navIconSize} className="text-gray-300 group-hover:text-white transition-colors" />
+                <SkipForward size={navIconSize} className="text-content-secondary group-hover:text-content transition-colors" />
             </button>
 
-            {/* Additional Controls (e.g., ReciterSelector) */}
+            {/* Additional Controls */}
             {children}
         </div>
     );
@@ -107,7 +140,7 @@ PlayerControls.propTypes = {
     onNextSurah: PropTypes.func.isRequired,
     onPreviousSurah: PropTypes.func.isRequired,
     onCycleRepeatMode: PropTypes.func.isRequired,
-    size: PropTypes.oneOf(['normal', 'compact']),
+    size: PropTypes.oneOf(['normal', 'compact', 'mini']),
     children: PropTypes.node
 };
 

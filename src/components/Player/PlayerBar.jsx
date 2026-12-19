@@ -281,15 +281,17 @@ export default function PlayerBar() {
   if (!currentSurah) {
     return (
       <div
-        className="fixed left-0 right-0 z-50 bg-gradient-to-t from-black via-spotify-gray to-transparent px-6 py-4 border-t border-gray-800/50"
+        className="fixed left-0 right-0 z-30 bg-surface-raised px-6 py-3.5 border-t border-gray-700/60"
         style={{ bottom: 'var(--bottom-nav-height)' }}
       >
         <div className="text-center text-content-secondary text-sm">
-          <p>{t('اختر سورة للبدء 🎵')}</p>
+          <p>{t('اختر سورة للبدء')}</p>
         </div>
       </div>
     );
   }
+
+  const activeReciter = quranService.getReciterById(currentReciter);
 
   return (
     <>
@@ -301,55 +303,100 @@ export default function PlayerBar() {
       )}
 
       {/* Main Player Bar */}
-      {/*
-        بيقف فوق شريط التنقل مش عليه. و backdrop-blur على الشاشات
-        الكبيرة بس: الشريط ده ثابت على الشاشة طول الوقت، والـ blur
-        بيتحسب من الأول كل مرة اللي تحته يتحرّك - وده غالي جداً على
-        الموبايل. الخلفية أصلاً 95-98% معتمة فالفرق مش باين.
-      */}
       <div
-        className="fixed left-0 right-0 z-50 bg-gradient-to-t from-black via-spotify-lightGray/98 to-spotify-gray/95 md:backdrop-blur-xl border-t border-gray-700/40 shadow-2xl"
+        className="fixed left-0 right-0 z-30 bg-surface-raised border-t border-gray-700/60 shadow-2xl"
         style={{ bottom: 'var(--bottom-nav-height)' }}
       >
         {/* Progress Bar */}
         <ProgressBar variant="full" />
 
-        {/* Main Controls */}
-        <div className="px-3 md:px-6 pb-3 md:pb-5 grid grid-cols-1 md:grid-cols-[2fr_auto_2fr] items-center gap-3 md:gap-8">
-          {/* Right: Surah Info */}
-          <SurahInfo
-            currentSurah={currentSurah}
-            isPlaying={isPlaying}
-            isFavorite={isFavorite(currentSurah)}
-            onToggleFavorite={toggleFavorite}
-            onExpand={handleOpenExpanded}
-          />
-
-          {/* Center: Playback Controls */}
-          <PlayerControls
-            isPlaying={isPlaying}
-            repeatMode={repeatMode}
-            onTogglePlay={togglePlay}
-            onNextSurah={nextSurah}
-            onPreviousSurah={previousSurah}
-            onCycleRepeatMode={cycleRepeatMode}
-            size="normal"
+        {/* Mobile Mini Player — صف واحد مضغوط (~64px) بدل 4 صفوف */}
+        <div className="md:hidden px-3 pb-2.5 pt-1 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            data-surah-name-button
+            onClick={handleOpenExpanded}
+            className="flex items-center gap-2.5 min-w-0 flex-1 text-right"
+            aria-label={`فتح المشغل الموسع - سورة ${currentSurah.name}`}
           >
-            <ReciterSelector />
-          </PlayerControls>
+            <div className="w-10 h-10 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center flex-shrink-0">
+              <span className="text-xs font-arabic font-bold text-accent truncate px-1">
+                {currentSurah.name}
+              </span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-content arabic-text truncate leading-tight">
+                {currentSurah.name}
+              </p>
+              <p className="text-[11px] text-content-secondary truncate">
+                {activeReciter?.name || currentSurah.nameEn}
+              </p>
+            </div>
+          </button>
 
-          {/* Left: Volume, Sleep Timer & Text Viewer */}
-          <div className="flex items-center gap-2 md:gap-3 justify-self-start">
-            <SleepTimerMenu />
-
+          <div className="flex items-center gap-1 flex-shrink-0">
             <button
+              type="button"
               data-text-viewer-button
               onClick={handleOpenTextViewer}
-              className="p-2 hover:bg-gray-700/50 rounded-lg transition-all hover:scale-110 active:scale-95 group"
+              className="p-2 rounded-lg text-content-secondary hover:text-accent hover:bg-surface-overlay transition-colors"
               title={t('عرض النص القرآني')}
               aria-label={t('عرض النص القرآني')}
             >
-              <BookOpen size={18} className="text-gray-400 group-hover:text-spotify-green transition-colors" />
+              <BookOpen size={19} />
+            </button>
+            <PlayerControls
+              isPlaying={isPlaying}
+              repeatMode={repeatMode}
+              onTogglePlay={togglePlay}
+              onNextSurah={nextSurah}
+              onPreviousSurah={previousSurah}
+              onCycleRepeatMode={cycleRepeatMode}
+              size="mini"
+            />
+          </div>
+        </div>
+
+        {/* Desktop Balanced 3-Column Player Bar */}
+        <div className="hidden md:grid px-6 pb-3.5 pt-1 grid-cols-[1fr_auto_1fr] items-center gap-6">
+          {/* Right (Start in RTL): Surah Info */}
+          <div className="justify-self-start min-w-0 max-w-full">
+            <SurahInfo
+              currentSurah={currentSurah}
+              isPlaying={isPlaying}
+              isFavorite={isFavorite(currentSurah)}
+              onToggleFavorite={toggleFavorite}
+              onExpand={handleOpenExpanded}
+            />
+          </div>
+
+          {/* Center: Pure Playback Controls */}
+          <div className="justify-self-center">
+            <PlayerControls
+              isPlaying={isPlaying}
+              repeatMode={repeatMode}
+              onTogglePlay={togglePlay}
+              onNextSurah={nextSurah}
+              onPreviousSurah={previousSurah}
+              onCycleRepeatMode={cycleRepeatMode}
+              size="normal"
+            />
+          </div>
+
+          {/* Left (End in RTL): Reciter, Sleep Timer, Text Viewer, Volume */}
+          <div className="flex items-center gap-2 justify-self-end">
+            <ReciterSelector />
+            <SleepTimerMenu />
+
+            <button
+              type="button"
+              data-text-viewer-button
+              onClick={handleOpenTextViewer}
+              className="p-2 hover:bg-surface-overlay rounded-lg transition-colors group"
+              title={t('عرض النص القرآني')}
+              aria-label={t('عرض النص القرآني')}
+            >
+              <BookOpen size={18} className="text-content-secondary group-hover:text-accent transition-colors" />
             </button>
 
             <VolumeControl
