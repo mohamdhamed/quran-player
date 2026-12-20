@@ -29,7 +29,7 @@
 - أرشفة 27 ملف توثيق قديم في [`docs/archive/`](./docs/archive/).
 - CI workflow جاهز في [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) (Lint + Test + Build).
 - أرشفة `QuranPlayerNative/` في فرع `archive/react-native-skeleton` وإزالته من `master`.
-- *(مؤجل حسب قرار النشر)* توحيد ملف النشر (`netlify.toml` أو `vercel.json`).
+- توحيد إعدادات النشر على `netlify.toml` وإزالة `vercel.json` غير المستخدم.
 
 ---
 
