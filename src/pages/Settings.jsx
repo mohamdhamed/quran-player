@@ -1,11 +1,12 @@
-import { useMemo, memo, useState, useEffect } from 'react';
-import { Volume2, Gauge, User, Download, Wifi, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Keyboard } from 'lucide-react';
+import { useMemo, memo, useState, useEffect, useRef } from 'react';
+import { Volume2, Gauge, User, Download, Upload, Wifi, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Keyboard } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
 import { useOfflineStore } from '../store/offlineStore';
 import quranService from '../services/QuranService';
 import { dropLegacyAudioCache } from '../services/audioCacheCleanup';
 import { getStorageEstimate, formatBytes } from '../services/offlineStorage';
 import { getReciter } from '../services/reciterRegistry';
+import { createBackupPayload, parseBackupPayload } from '../utils/backupData';
 import surahsData from '../data/surahs.json';
 import { KEYBOARD_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 import { useTranslation } from '../i18n';
@@ -32,6 +33,9 @@ const Settings = memo(function Settings() {
   const clearAllDownloads = useOfflineStore((state) => state.clearAllDownloads);
 
   const [cacheMessage, setCacheMessage] = useState('');
+  const [backupMessage, setBackupMessage] = useState('');
+  const [backupError, setBackupError] = useState('');
+  const fileInputRef = useRef(null);
   const [cacheInfo, setCacheInfo] = useState(() => quranService.getCacheInfo());
   const [storageEstimate, setStorageEstimate] = useState({
     downloadedBytes: 0,
@@ -79,6 +83,42 @@ const Settings = memo(function Settings() {
     await clearAllDownloads();
     setCacheMessage(t('تم حذف جميع التحميلات الأوفلاين'));
     setTimeout(() => setCacheMessage(''), 3000);
+  };
+
+  const handleExportBackup = () => {
+    setBackupError('');
+    const payload = createBackupPayload(usePlayerStore.getState());
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `quran-player-backup-${dateStamp}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setBackupMessage(t('تم تصدير النسخة الاحتياطية بنجاح'));
+    setTimeout(() => setBackupMessage(''), 3000);
+  };
+
+  const handleImportBackup = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setBackupMessage('');
+    setBackupError('');
+
+    try {
+      const text = await file.text();
+      const parsed = parseBackupPayload(text);
+      usePlayerStore.getState().importBackupData(parsed);
+      setBackupMessage(t('تم استعادة النسخة الاحتياطية بنجاح'));
+      setTimeout(() => setBackupMessage(''), 4000);
+    } catch (error) {
+      setBackupError(error?.message || t('فشل استيراد النسخة الاحتياطية'));
+    }
   };
 
   const cachedItemsCount =
@@ -497,6 +537,61 @@ const Settings = memo(function Settings() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Backup & Restore */}
+        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all animate-slideUp">
+          <div className="flex items-center gap-3 mb-4">
+            <Download className="text-accent" size={24} />
+            <h2 className="text-2xl font-bold">{t('النسخ الاحتياطي والاستعادة')}</h2>
+          </div>
+
+          <div className="space-y-4">
+            <p className="text-sm text-gray-400">
+              {t('احفظ نسخة من المفضلة وقوائم التشغيل والعلامات المرجعية والإعدادات كملف JSON لاستعادتها على أي جهاز.')}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleExportBackup}
+                className="bg-accent text-on-accent hover:opacity-90 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
+              >
+                <Download size={16} />
+                {t('تصدير نسخة احتياطية')}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="bg-surface-raised border border-gray-700/50 hover:border-accent text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
+              >
+                <Upload size={16} className="text-accent" />
+                {t('استيراد نسخة احتياطية')}
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportBackup}
+                className="hidden"
+                aria-label={t('استيراد نسخة احتياطية')}
+              />
+            </div>
+
+            {backupMessage && (
+              <p className="text-sm text-accent font-semibold px-1" role="status" aria-live="polite">
+                {backupMessage}
+              </p>
+            )}
+
+            {backupError && (
+              <p className="text-sm text-red-400 font-semibold px-1" role="alert">
+                {backupError}
+              </p>
+            )}
           </div>
         </section>
 

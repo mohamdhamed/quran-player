@@ -383,6 +383,14 @@ export const usePlayerStore = create(
       setLanguage: (lang) => set({ language: lang }),
       setAutoplay: (autoplay) => set({ autoplay }),
       setDownloadOnCellular: (downloadOnCellular) => set({ downloadOnCellular }),
+
+      importBackupData: (backupState) =>
+        set((state) => ({
+          ...state,
+          ...backupState,
+          currentTime: backupState.savedTime ?? state.currentTime,
+          isPlaying: false
+        })),
     }),
     {
       name: 'quraan-player-storage',

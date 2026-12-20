@@ -242,6 +242,14 @@ export const en = {
     '• mp3quran.net - Audio recitations, verse timings & Mushaf pages',
   '• api.alquran.cloud - نص القرآن الكريم والتفسير الميسر':
     '• api.alquran.cloud - Quran text & Tafsir Al-Muyassar',
+  'النسخ الاحتياطي والاستعادة': 'Backup & Restore',
+  'احفظ نسخة من المفضلة وقوائم التشغيل والعلامات المرجعية والإعدادات كملف JSON لاستعادتها على أي جهاز.':
+    'Save a copy of your favorites, playlists, bookmarks, and settings as a JSON file to restore on any device.',
+  'تصدير نسخة احتياطية': 'Export backup',
+  'استيراد نسخة احتياطية': 'Import backup',
+  'تم تصدير النسخة الاحتياطية بنجاح': 'Backup exported successfully',
+  'تم استعادة النسخة الاحتياطية بنجاح': 'Backup restored successfully',
+  'فشل استيراد النسخة الاحتياطية': 'Failed to import backup',
   'اختصارات لوحة المفاتيح': 'Keyboard shortcuts',
   '💡 نصيحة:': '💡 Tip:',
   '💡 استخدم اختصارات لوحة المفاتيح للتحكم السريع بالمشغل دون استخدام الماوس':
