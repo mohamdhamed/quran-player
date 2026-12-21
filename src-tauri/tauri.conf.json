@@ -27,7 +27,7 @@
   "bundle": {
     "active": true,
     "targets": ["rpm", "appimage"],
-    "category": "AudioVideo",
+    "category": "Music",
     "shortDescription": "مشغل القرآن الكريم بهوية مصحف ومسك",
     "longDescription": "مشغل قرآن كريم خفيف وعصري يدعم أكثر من 277 تلاوة مع تزامن الآيات، التفسير الميسر، التحميل بدون إنترنت، ومؤقت النوم.",
     "icon": [
