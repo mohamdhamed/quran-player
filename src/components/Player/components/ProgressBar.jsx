@@ -138,7 +138,7 @@ function ProgressBar({
                 </span>
 
                 {/* Progress Bar */}
-                <div className="flex-1 relative">
+                <div className="flex-1 relative py-2.5 -my-2.5">
                     <div
                         ref={localProgressRef}
                         {...sliderProps}

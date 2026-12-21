@@ -199,7 +199,7 @@ const Settings = memo(function Settings() {
       description: 'الاختصارات والخصوصية ومعلومات الإصدار',
       value: (
         <>
-          <bdi>v2.0.0</bdi> • <bdi>{reciters.length} {t('قراء')}</bdi>
+          <bdi>v2.0.0</bdi> • <bdi>240+ {t('قارئ')}</bdi>
         </>
       ),
       Icon: Info

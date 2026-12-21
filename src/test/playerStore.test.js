@@ -404,5 +404,43 @@ describe('Player Store', () => {
       state.clearPendingAyahJump();
       expect(usePlayerStore.getState().pendingAyahJump).toBeNull();
     });
+
+    it('يعيد البداية في أول ضغطة بعد 3 ثوانٍ ويرجع للسورة السابقة في الثانية', () => {
+      usePlayerStore.setState({
+        queue: [mockSurah1, mockSurah2],
+        currentSurah: mockSurah2,
+        currentTime: 10,
+        lastRestartAt: 0,
+        repeatMode: 'none'
+      });
+
+      usePlayerStore.getState().previousSurah();
+      expect(usePlayerStore.getState().currentSurah.number).toBe(2);
+      expect(usePlayerStore.getState().currentTime).toBe(0);
+      expect(audioPlayer.seek).toHaveBeenCalledWith(0);
+
+      // ضغطة ثانية مباشرة ترجع للسورة السابقة حتى لو رجعت قراءة الوقت قديمة
+      usePlayerStore.setState({ currentTime: 5 });
+      usePlayerStore.getState().previousSurah();
+      expect(usePlayerStore.getState().currentSurah.number).toBe(1);
+    });
+
+    it('يحفظ بيانات القارئ الكاملة في currentReciterMeta كمصدر واحد للحقيقة', () => {
+      const meta = {
+        id: 'mp3q-901',
+        name: 'قارئ اختبار',
+        nameEn: 'Test Reciter',
+        audioFolder: 'https://cdn.mp3quran.net/audio/test',
+        timingReadId: 901,
+        rewaya: 'حفص عن عاصم',
+        soarCount: 114
+      };
+      usePlayerStore.getState().setCurrentReciter(meta.id, meta);
+
+      const state = usePlayerStore.getState();
+      expect(state.currentReciter).toBe('mp3q-901');
+      expect(state.currentReciterMeta?.name).toBe('قارئ اختبار');
+      expect(state.currentReciterMeta?.timingReadId).toBe(901);
+    });
   });
 });

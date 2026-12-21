@@ -15,6 +15,7 @@ const Playlists = lazy(() => import('./pages/Playlists'));
 const Settings = lazy(() => import('./pages/Settings'));
 const SmartSearch = lazy(() => import('./pages/SmartSearch'));
 const Reciters = lazy(() => import('./pages/Reciters'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 // شاشة تشخيص الصوت - مش في القوايم، بتتفتح بالرابط لما فيه مشكلة
 const Diagnostics = lazy(() => import('./pages/Diagnostics'));
 import { Menu, X, Settings as SettingsIcon } from 'lucide-react';
@@ -25,6 +26,8 @@ import { useTheme } from './hooks/useTheme';
 import { useLanguage, useTranslation } from './i18n';
 import { useOfflineStore } from './store/offlineStore';
 import { useRecitersStore } from './store/recitersStore';
+import { usePlayerStore } from './store/playerStore';
+import { getReciter } from './services/reciterRegistry';
 
 // Map routes to page IDs for navigation state
 const routeToPage = {
@@ -47,6 +50,17 @@ const pageToRoute = {
   'settings': '/settings'
 };
 
+const PAGE_TITLES = {
+  '/': 'الرئيسية',
+  '/library': 'المكتبة',
+  '/favorites': 'المفضلة',
+  '/playlists': 'قوائم التشغيل',
+  '/search': 'البحث الذكي',
+  '/reciters': 'مكتبة القراء',
+  '/settings': 'الإعدادات',
+  '/diag': 'التشخيص'
+};
+
 /** شاشة انتظار بسيطة أثناء تحميل صفحة */
 function PageLoader() {
   return (
@@ -61,7 +75,11 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+
+  const currentSurah = usePlayerStore((state) => state.currentSurah);
+  const currentReciter = usePlayerStore((state) => state.currentReciter);
+  const isPlaying = usePlayerStore((state) => state.isPlaying);
 
   // Toast notifications
   const { toasts, dismiss } = useToast();
@@ -76,14 +94,45 @@ function App() {
   useTheme();
   useLanguage();
 
-  // تحميل فهرس السور المحفوظة أوفلاين + القراء الديناميكيين مرة واحدة
+  // تحميل فهرس السور المحفوظة أوفلاين + تحميل مسبق صامت لكتالوج القراء
   useEffect(() => {
     useOfflineStore.getState().hydrate();
-    useRecitersStore.getState().hydrate();
+    const recitersStore = useRecitersStore.getState();
+    recitersStore.hydrate();
+
+    const prefetch = () => {
+      if (useRecitersStore.getState().catalog.length === 0) {
+        useRecitersStore.getState().loadCatalog();
+      }
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(prefetch, 1200);
+    return () => clearTimeout(timer);
   }, []);
 
+  // عناوين صفحات منفصلة + اسم السورة والقارئ أثناء التشغيل
+  useEffect(() => {
+    const appName = t('مشغل القرآن الكريم');
+    const pageLabel = PAGE_TITLES[location.pathname];
+    const resolvedPageTitle = pageLabel ? t(pageLabel) : t('الصفحة غير موجودة');
+
+    if (currentSurah && isPlaying) {
+      const reciter = getReciter(currentReciter);
+      const surahLabel = language === 'en' ? `Surah ${currentSurah.nameEn}` : `سورة ${currentSurah.name}`;
+      const reciterLabel = language === 'en' ? reciter.nameEn : reciter.name;
+      document.title = `▶ ${surahLabel} — ${reciterLabel} | ${appName}`;
+    } else if (location.pathname === '/') {
+      document.title = appName;
+    } else {
+      document.title = `${resolvedPageTitle} | ${appName}`;
+    }
+  }, [location.pathname, currentSurah, currentReciter, isPlaying, t, language]);
+
   // Get current page from URL
-  const currentPage = routeToPage[location.pathname] || 'home';
+  const currentPage = routeToPage[location.pathname] || null;
 
   // Navigate to page
   const setCurrentPage = (page) => {
@@ -103,7 +152,7 @@ function App() {
           <button
             type="button"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-2 -ms-1 rounded-lg text-content hover:bg-surface-overlay transition-colors"
+            className="p-2 -ms-1 rounded-lg text-content hover:bg-surface-overlay transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
             aria-label={t('القائمة')}
           >
             {isSidebarOpen ? <X size={22} /> : <Menu size={22} />}
@@ -114,7 +163,7 @@ function App() {
         <button
           type="button"
           onClick={() => setCurrentPage('settings')}
-          className={`p-2 rounded-lg transition-colors ${
+          className={`p-2 rounded-lg transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center ${
             currentPage === 'settings'
               ? 'text-accent bg-accent/15'
               : 'text-content-secondary hover:text-content hover:bg-surface-overlay'
@@ -164,8 +213,8 @@ function App() {
               <Route path="/reciters" element={<Reciters />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/diag" element={<Diagnostics />} />
-              {/* Fallback to Home */}
-              <Route path="*" element={<Home />} />
+              {/* 404 Page */}
+              <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>
           </div>

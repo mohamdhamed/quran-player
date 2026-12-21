@@ -98,7 +98,7 @@ export default function ReciterSelector() {
             className="w-full px-3 py-2.5 border-t border-gray-700/60 bg-surface-overlay/70 hover:bg-accent/15 text-accent text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
           >
             <Users size={14} />
-            <span>{t('تصفح كل القراء (277+)')}</span>
+            <span>{t('تصفح كل القراء (240+)')}</span>
           </button>
         </div>
       )}

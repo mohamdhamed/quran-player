@@ -29,10 +29,10 @@
   --surface-raised: 22 26 24;      /* #161A18 */
   --surface-overlay: 33 38 35;     /* #212623 */
 
-  /* النصوص — كريمي دافئ مريح للعين ليلاً */
+  /* النصوص — كريمي دافئ مريح للعين ليلاً مع تباين WCAG AA */
   --content-primary: 245 241 232;  /* #F5F1E8 */
-  --content-secondary: 168 164 154;/* #A8A49A */
-  --content-muted: 118 115 108;    /* #76736C */
+  --content-secondary: 184 179 168;/* #B8B3A8 */
+  --content-muted: 156 151 142;    /* #9C978E */
 
   /* اللون المميز — ذهبي مطفي مستوحى من تذهيب المصحف */
   --accent: 200 162 83;            /* #C8A253 */
@@ -54,8 +54,8 @@
   --gray-100: 245 241 232;
   --gray-200: 230 226 217;
   --gray-300: 214 210 201;
-  --gray-400: 168 164 154;
-  --gray-500: 122 118 110;
+  --gray-400: 178 173 163;
+  --gray-500: 148 143 134;
   --gray-600: 78 82 78;
   --gray-700: 52 57 54;
   --gray-800: 33 38 35;
@@ -75,8 +75,8 @@
   --surface-overlay: 239 233 220;  /* #EFE9DC */
 
   --content-primary: 28 31 29;     /* #1C1F1D حبر فحمي */
-  --content-secondary: 92 90 84;   /* #5C5A54 */
-  --content-muted: 128 124 116;
+  --content-secondary: 82 79 73;   /* #524F49 */
+  --content-muted: 102 98 90;      /* #66625A */
 
   /* برونزي ذهبي داكن لتباين WCAG AA+ على الورق الكريمي */
   --accent: 148 111 38;            /* #946F26 */
@@ -454,10 +454,10 @@
    ANIMATIONS - Smooth & Professional
    ============================================ */
 
-/* Fade In Animation */
+/* Fade In Animation — ناعم وسريع حتى لا يختفي المحتوى أثناء التنقل */
 @keyframes fadeIn {
   from {
-    opacity: 0;
+    opacity: 0.72;
   }
 
   to {
@@ -613,7 +613,7 @@
 
 /* Animation Classes */
 .animate-fadeIn {
-  animation: fadeIn 0.5s ease-out forwards;
+  animation: fadeIn 0.18s ease-out forwards;
   animation-fill-mode: both;
   animation-iteration-count: 1;
 }

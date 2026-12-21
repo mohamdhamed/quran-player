@@ -125,7 +125,9 @@ export function hydrateDynamicReciters() {
             audioFolder: item.audioFolder,
             timingReadId: item.timingReadId,
             rewaya: item.rewaya || 'حفص عن عاصم',
-            soarCount: item.soarCount || 114
+            moshafName: item.moshafName || item.rewaya || 'حفص عن عاصم',
+            soarCount: Number(item.soarCount) || 114,
+            surahList: Array.isArray(item.surahList) ? item.surahList : null
           });
         }
       }
@@ -147,7 +149,9 @@ export function registerDynamicReciter(reciter) {
     audioFolder: reciter.audioFolder,
     timingReadId: reciter.timingReadId,
     rewaya: reciter.rewaya || 'حفص عن عاصم',
-    soarCount: reciter.soarCount || 114
+    moshafName: reciter.moshafName || reciter.rewaya || 'حفص عن عاصم',
+    soarCount: Number(reciter.soarCount) || 114,
+    surahList: Array.isArray(reciter.surahList) ? reciter.surahList : null
   });
   persistDynamicReciters();
 }
@@ -171,6 +175,17 @@ export function clearDynamicReciters() {
  */
 export function hasReciter(reciterId) {
   return reciterId in RECITERS || dynamicReciters.has(reciterId);
+}
+
+/**
+ * هل السورة متاحة في تلاوة القارئ (في حال كانت تلاوة جزئية أقل من 114 سورة)؟
+ */
+export function hasSurahInReciter(reciterId, surahNumber) {
+  const reciter = getReciter(reciterId);
+  if (Array.isArray(reciter?.surahList) && reciter.surahList.length > 0) {
+    return reciter.surahList.includes(Number(surahNumber));
+  }
+  return true;
 }
 
 /**
@@ -213,7 +228,13 @@ export function getAudioUrl(reciterId, surahNumber) {
 
 /** كل القراء المختارين كمصفوفة، كل واحد معاه id */
 export function getAllReciters() {
-  return Object.entries(RECITERS).map(([id, data]) => ({ id, ...data, isCurated: true }));
+  return Object.entries(RECITERS).map(([id, data]) => ({
+    id,
+    ...data,
+    moshafName: data.moshafName || `${data.rewaya} - مرتل`,
+    soarCount: 114,
+    isCurated: true
+  }));
 }
 
 /** قائمة القراء الظاهرة في الشريط السريع (المختارون + أي قراء مثبّتين أو ديناميكي نشط) */
@@ -240,3 +261,6 @@ export function getQuickAccessReciters(pinnedIds = [], activeReciterId = null) {
 
   return list;
 }
+
+// استرجاع فوري ومتزامن عند تحميل الموديول حتى لا يظهر القارئ الافتراضي لحظياً ثم يتغير
+hydrateDynamicReciters();

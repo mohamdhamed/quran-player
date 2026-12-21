@@ -58,7 +58,7 @@ export const useRecitersStore = create(
       selectReciter: (reciter) => {
         if (!reciter?.id) return;
         registerDynamicReciter(reciter);
-        usePlayerStore.getState().setCurrentReciter(reciter.id);
+        usePlayerStore.getState().setCurrentReciter(reciter.id, reciter);
       },
 
       togglePin: (reciter) => {

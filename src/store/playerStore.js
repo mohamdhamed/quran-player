@@ -14,6 +14,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import surahsData from '../data/surahs.json';
 import audioPlayer from '../services/audioPlayer';
+import {
+  DEFAULT_RECITER_ID,
+  getReciter,
+  hasReciter,
+  hydrateDynamicReciters,
+  registerDynamicReciter
+} from '../services/reciterRegistry';
+
+// ضمان استرجاع القراء الديناميكيين قبل تهيئة الـ store
+hydrateDynamicReciters();
 
 export const usePlayerStore = create(
   persist(
@@ -22,12 +32,14 @@ export const usePlayerStore = create(
       // 1. PLAYER STATE - حالة التشغيل
       // ==========================================
       currentSurah: null,
-      currentReciter: 'mishary',
+      currentReciter: DEFAULT_RECITER_ID,
+      currentReciterMeta: null, // نسخة احتياطية كاملة لضمان بقاء القارئ الديناميكي بعد Reload/تبويب جديد
       isPlaying: false,
       volume: 0.8,
       currentTime: 0,
       savedTime: 0,
       duration: 0,
+      lastRestartAt: 0,
       repeatMode: 'none', // 'none' | 'one' | 'all'
       playbackSpeed: 1, // 0.5 - 2
       pendingAyahJump: null, // { surahNumber, ayahNumber } للقفز لآية محددة من البحث أو العلامات
@@ -37,7 +49,18 @@ export const usePlayerStore = create(
       // Player Actions
       setCurrentSurah: (surah) => set({ currentSurah: surah }),
       
-      setCurrentReciter: (reciterId) => set({ currentReciter: reciterId }),
+      setCurrentReciter: (reciterId, meta = null) => {
+        if (!reciterId) return;
+        const resolvedMeta = meta && typeof meta === 'object' ? { ...meta, id: reciterId } : null;
+        if (resolvedMeta) {
+          registerDynamicReciter(resolvedMeta);
+        }
+        const registered = hasReciter(reciterId) ? { id: reciterId, ...getReciter(reciterId) } : null;
+        set({
+          currentReciter: reciterId,
+          currentReciterMeta: resolvedMeta || registered
+        });
+      },
       
       setIsPlaying: (playing) => set({ isPlaying: playing }),
       
@@ -164,30 +187,48 @@ export const usePlayerStore = create(
       },
       
       previousSurah: () => {
-        const { queue, currentSurah, currentTime, recentlyPlayed } = get();
-        
-        // If more than 3 seconds played, restart current surah
-        if (currentTime > 3) {
-          // لازم نحرّك الصوت نفسه كمان - تصفير currentTime في الـ store
-          // بيحدّث الواجهة بس والصوت بيفضل ماشي من مكانه
+        const { queue, currentSurah, currentTime, recentlyPlayed, repeatMode, lastRestartAt } = get();
+        const now = Date.now();
+        const liveTime = Number(audioPlayer.getCurrentTime?.() ?? currentTime) || 0;
+        const effectiveTime = Math.max(Number(currentTime) || 0, liveTime);
+        const recentlyRestarted = lastRestartAt > 0 && now - lastRestartAt < 2500;
+
+        // أول ضغطة بعد 3 ثوانٍ تعيد السورة لبدايتها، والثانية خلال 2.5 ثانية ترجع للسورة السابقة
+        if (effectiveTime > 3 && !recentlyRestarted) {
           audioPlayer.seek(0);
-          set({ currentTime: 0, savedTime: 0 });
+          set({ currentTime: 0, savedTime: 0, lastRestartAt: now });
           return;
         }
-        
+
         const currentIndex = queue.findIndex(s => s.number === currentSurah?.number);
-        
+
         if (currentIndex > 0) {
           const prev = queue[currentIndex - 1];
           const updated = [prev, ...recentlyPlayed.filter(s => s.number !== prev.number)].slice(0, 20);
-          set({ 
-            currentSurah: prev, 
+          set({
+            currentSurah: prev,
             isPlaying: true,
             currentTime: 0,
             savedTime: 0,
             duration: 0,
+            lastRestartAt: 0,
             recentlyPlayed: updated
           });
+        } else if (repeatMode === 'all' && queue.length > 0) {
+          const last = queue[queue.length - 1];
+          const updated = [last, ...recentlyPlayed.filter(s => s.number !== last.number)].slice(0, 20);
+          set({
+            currentSurah: last,
+            isPlaying: true,
+            currentTime: 0,
+            savedTime: 0,
+            duration: 0,
+            lastRestartAt: 0,
+            recentlyPlayed: updated
+          });
+        } else {
+          audioPlayer.seek(0);
+          set({ currentTime: 0, savedTime: 0, lastRestartAt: now });
         }
       },
       
@@ -398,6 +439,7 @@ export const usePlayerStore = create(
         currentSurah: state.currentSurah,
         savedTime: state.savedTime,
         currentReciter: state.currentReciter,
+        currentReciterMeta: state.currentReciterMeta,
         volume: state.volume,
         repeatMode: state.repeatMode,
         playbackSpeed: state.playbackSpeed,
@@ -411,7 +453,15 @@ export const usePlayerStore = create(
         language: state.language
       }),
       onRehydrateStorage: () => (state) => {
-        if (state && state.savedTime > 0 && state.currentSurah) {
+        if (!state) return;
+        hydrateDynamicReciters();
+        if (state.currentReciterMeta && state.currentReciterMeta.id === state.currentReciter) {
+          registerDynamicReciter(state.currentReciterMeta);
+        }
+        if (state.currentReciter && !hasReciter(state.currentReciter)) {
+          state.setCurrentReciter(DEFAULT_RECITER_ID);
+        }
+        if (state.savedTime > 0 && state.currentSurah) {
           state.setCurrentTime(state.savedTime);
         }
       }

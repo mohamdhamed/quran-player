@@ -198,8 +198,14 @@ class AudioPlayerService {
   }
 
   seek(seconds) {
+    const target = Math.max(0, Number(seconds) || 0);
+    this.pendingStartTime = 0;
+    this.lastProgressTime = target;
+    this.lastProgressAt = Date.now();
+    this.seekGuardTarget = target;
+    this.seekGuardUntil = Date.now() + 450;
     if (this.howl) {
-      this.howl.seek(seconds);
+      this.howl.seek(target);
     }
   }
 
@@ -218,6 +224,9 @@ class AudioPlayerService {
   }
 
   getCurrentTime() {
+    if (this.seekGuardUntil && Date.now() < this.seekGuardUntil) {
+      return this.seekGuardTarget;
+    }
     return this.howl ? this.howl.seek() : 0;
   }
 
@@ -254,7 +263,7 @@ class AudioPlayerService {
       if (Date.now() - this.lastProgressAt >= STALL_TIMEOUT_MS) {
         this.handleStall();
       }
-    }, 100); // ⚡ 100ms = تحديث 10 مرات في الثانية
+    }, 100); // تحديث كل 100ms
   }
 
   /**

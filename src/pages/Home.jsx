@@ -48,7 +48,7 @@ const SurahCard = memo(function SurahCard({ surah, isCurrentSurah, isPlaying, on
 
         {/* معلومات السورة */}
         <div className="flex-1 min-w-0 text-right">
-          <h3 className="font-arabic text-xl font-bold text-content group-hover:text-accent transition-colors truncate leading-snug">
+          <h3 className="font-arabic text-xl font-bold text-content group-hover:text-accent transition-colors leading-relaxed pt-0.5 truncate">
             سورة {surah.name}
           </h3>
           <div className="flex items-center gap-2 mt-1 text-xs text-content-secondary">
@@ -109,7 +109,7 @@ const DAILY_COLLECTIONS = [
   },
   {
     surah: surahsData[1], // البقرة
-    title: 'سيدة السور',
+    title: 'الزهراء',
     subtitle: 'أخذها بركة • 286 آية',
     Icon: Sparkles,
     tone: 'emerald'
@@ -431,7 +431,7 @@ export default function Home() {
             onClick={() => navigate('/reciters')}
             className="text-sm text-accent hover:text-accent-hover flex items-center gap-1 font-medium transition-colors flex-shrink-0"
           >
-            <span>{t('مكتبة كل القراء (277+)')}</span>
+            <span>{t('مكتبة كل القراء (240+)')}</span>
             <ChevronLeft
               size={16}
               className={language === 'en' ? 'rotate-180' : ''}
@@ -455,16 +455,16 @@ export default function Home() {
               <button
                 key={reciter.id}
                 type="button"
-                onClick={() => setCurrentReciter(reciter.id)}
+                onClick={() => setCurrentReciter(reciter.id, reciter)}
                 aria-pressed={isSelected}
-                className={`flex-shrink-0 w-36 sm:w-40 rounded-2xl p-3.5 text-center border transition-all duration-200 ${
+                className={`flex-shrink-0 w-44 sm:w-48 rounded-2xl p-4 text-center border transition-all duration-200 flex flex-col items-center ${
                   isSelected
                     ? 'bg-accent/15 border-accent/50 shadow-sm'
                     : 'bg-surface-raised border-gray-800 hover:border-accent/35 hover:bg-surface-overlay/60'
                 }`}
               >
                 <div
-                  className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center font-arabic text-xl font-bold mb-2.5 transition-colors ${
+                  className={`w-12 h-12 rounded-full flex items-center justify-center font-arabic text-xl font-bold mb-2.5 transition-colors flex-shrink-0 ${
                     isSelected
                       ? 'bg-accent text-on-accent'
                       : 'bg-surface-overlay text-accent border border-accent/20'
@@ -473,12 +473,12 @@ export default function Home() {
                 >
                   {monogram}
                 </div>
-                <p className="text-sm font-semibold text-content line-clamp-1">
+                <p className="text-sm font-semibold text-content leading-relaxed pt-0.5 line-clamp-2 min-h-[2.6rem] flex items-center justify-center">
                   {displayName}
                 </p>
                 <p
                   dir={!isSelected ? (language === 'en' ? 'rtl' : 'ltr') : undefined}
-                  className={`text-[11px] mt-0.5 truncate ${
+                  className={`text-[11px] leading-snug mt-1 break-words ${
                     isSelected ? 'text-accent font-medium' : 'text-content-muted'
                   }`}
                 >
@@ -490,11 +490,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* السور الأكثر استماعاً */}
+      {/* سور مختارة */}
       <section>
         <div className="flex items-center justify-between gap-3 mb-4">
           <h2 className="text-xl md:text-2xl font-bold text-content">
-            {t('السور الأكثر استماعاً')}
+            {t('سور مختارة')}
           </h2>
           <button
             type="button"

@@ -6,6 +6,7 @@ import audioPlayer from '../../services/audioPlayer';
 import quranService from '../../services/QuranService';
 import errorHandler from '../../utils/errorHandler';
 import { ApiError } from '../../utils/ApiError';
+import { hasSurahInReciter } from '../../services/reciterRegistry';
 import ReciterSelector from './ReciterSelector';
 
 // الاتنين دول بيتفتحوا عند الطلب بس، فمالهمش لزمة في أول تحميل
@@ -43,6 +44,7 @@ export default function PlayerBar() {
 
   // Ref لتتبع الصوت الحالي وآخر ثانية محفوظة
   const currentAudioRef = useRef(null);
+  const lastAudioKeyRef = useRef(null);
   const lastSavedSecondRef = useRef(0);
 
   // Store
@@ -184,23 +186,39 @@ export default function PlayerBar() {
     };
   }, [sleepTimerMode, sleepTimerEndsAt, clearSleepTimer]);
 
-  // تشغيل الصوت
+  // تشغيل الصوت + تحديث المدة فورياً عند تبديل القارئ حتى أثناء الإيقاف
   useEffect(() => {
     if (!currentSurah) return;
 
     const audioKey = `${currentReciter}-${currentSurah.number}`;
-
-    // حارس ضد الطلبات القديمة: لو المستخدم غيّر السورة أو القارئ أو عمل Pause
-    // والتحميل لسه شغال، الـ cleanup بيرفع الفلاج والنتيجة القديمة تتجاهل
     let cancelled = false;
+    let probeAudio = null;
+
+    const isAvailable = hasSurahInReciter(currentReciter, currentSurah.number);
+    if (!isAvailable) {
+      if (audioPlayer.isPlaying()) audioPlayer.pause();
+      currentAudioRef.current = null;
+      setDuration(0);
+      setCurrentTime(0);
+      if (isPlaying) {
+        const reciterObj = quranService.getReciterById(currentReciter);
+        errorHandler.handle(
+          ApiError.audioLoadError(
+            audioKey,
+            null,
+            `سورة ${currentSurah.name} غير متوفرة في تلاوة ${reciterObj?.name || 'القارئ الحالي'} (${reciterObj?.soarCount || 0} سورة)`
+          )
+        );
+        usePlayerStore.getState().setIsPlaying(false);
+      }
+      return;
+    }
 
     if (isPlaying) {
-      // تحقق: هل نفس السورة والقارئ وهناك صوت محمّل؟
+      lastAudioKeyRef.current = audioKey;
       if (currentAudioRef.current === audioKey && audioPlayer.howl) {
-        // نفس الصوت موجود → استئناف فقط
         audioPlayer.resume();
       } else {
-        // صوت جديد → تحميل
         quranService.getAudioUrl(currentReciter, currentSurah.number)
           .then(audioUrl => {
             if (cancelled) return;
@@ -213,7 +231,6 @@ export default function PlayerBar() {
               return;
             }
 
-            // حفظ المرجع قبل التشغيل
             currentAudioRef.current = audioKey;
             const resumeFrom = usePlayerStore.getState().savedTime || 0;
             lastSavedSecondRef.current = resumeFrom;
@@ -226,20 +243,16 @@ export default function PlayerBar() {
               (time, dur) => {
                 setCurrentTime(time);
                 setDuration(dur);
-                // حفظ الموضع كل 5 ثواني بس عشان مانكتبش في localStorage 10 مرات/ثانية
                 if (Math.abs(time - lastSavedSecondRef.current) >= 5) {
                   lastSavedSecondRef.current = time;
                   savePosition(time);
                 }
               },
               () => {
-                // التلاوة فشلت أو فصلت - لازم الواجهة وشاشة القفل
-                // يعرفوا، وإلا يفضلوا مكتوب عليهم "شغال" وهو واقف
                 usePlayerStore.getState().setIsPlaying(false);
               },
               resumeFrom
             );
-            // الصوت الجديد بيبدأ بـ volume = 1 افتراضياً، فنضبطه من الـ store
             audioPlayer.setVolume(usePlayerStore.getState().volume);
           })
           .catch(error => {
@@ -251,18 +264,51 @@ export default function PlayerBar() {
           });
       }
     } else {
-      // إيقاف مؤقت فقط + حفظ الموضع الحالي
       if (audioPlayer.isPlaying()) {
         savePosition(audioPlayer.getCurrentTime());
         audioPlayer.pause();
+      }
+
+      const prevKey = lastAudioKeyRef.current;
+      const isInitialMount = prevKey === null;
+      lastAudioKeyRef.current = audioKey;
+
+      // عند تبديل القارئ/السورة أثناء الإيقاف (وليس عند أول تحميل للصفحة): إعادة تحميل المدة فورياً بدون تشغيل الصوت
+      if (currentAudioRef.current !== audioKey) {
+        currentAudioRef.current = null;
+        setDuration(0);
+        if (!isInitialMount && prevKey !== audioKey) {
+          setCurrentTime(0);
+          savePosition(0);
+        }
+
+        quranService.getAudioUrl(currentReciter, currentSurah.number)
+          .then((audioUrl) => {
+            if (cancelled || !audioUrl || typeof Audio === 'undefined') return;
+            probeAudio = new Audio();
+            probeAudio.preload = 'metadata';
+            probeAudio.src = audioUrl;
+            const onLoaded = () => {
+              if (!cancelled && Number.isFinite(probeAudio.duration) && probeAudio.duration > 0) {
+                setDuration(probeAudio.duration);
+              }
+            };
+            probeAudio.addEventListener('loadedmetadata', onLoaded, { once: true });
+            probeAudio.load();
+          })
+          .catch(() => {
+            // تجاهل فشل فحص المدة الصامت أثناء الإيقاف
+          });
       }
     }
 
     return () => {
       cancelled = true;
+      if (probeAudio) {
+        probeAudio.src = '';
+        probeAudio = null;
+      }
     };
-    // volume مش في الـ deps عن قصد: تغيير الصوت مالوش دعوة بإعادة تحميل
-    // الملف، وفيه effect منفصل تحت بيتولاه
   }, [currentSurah, isPlaying, currentReciter, nextSurah, setCurrentTime, savePosition, setDuration]);
 
   // تحديث الصوت
