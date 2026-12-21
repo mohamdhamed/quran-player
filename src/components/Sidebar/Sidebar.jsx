@@ -15,7 +15,7 @@ export default function Sidebar({ currentPage, setCurrentPage }) {
   ];
 
   return (
-    <aside className="w-64 bg-surface-raised p-6 md:pb-28 flex flex-col border-l border-gray-700/50 relative overflow-hidden h-full">
+    <aside className="w-64 bg-surface-raised p-6 md:pb-32 flex flex-col border-l border-gray-700/50 relative overflow-hidden h-full">
       {/* توهج ذهبي هادئ وثابت (بدون دوران مزعج) */}
       <div
         className="absolute bottom-0 left-0 right-0 h-56 pointer-events-none opacity-20"
@@ -50,7 +50,7 @@ export default function Sidebar({ currentPage, setCurrentPage }) {
                 aria-current={isActive ? 'page' : undefined}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-start ${
                   isActive
-                    ? 'bg-accent/15 text-accent border border-accent/30 font-semibold'
+                    ? 'bg-accent/15 text-accent border border-accent/40 font-semibold'
                     : 'text-content-secondary hover:text-content hover:bg-surface-overlay/70 border border-transparent'
                 }`}
               >
@@ -65,9 +65,9 @@ export default function Sidebar({ currentPage, setCurrentPage }) {
         <div className="flex-1" />
 
         {/* التذييل */}
-        <div className="pt-4 border-t border-gray-700/40 text-xs text-content-secondary text-center">
-          <p>{t('مشغل القرآن الكريم')}</p>
-          <p className="mt-1 opacity-75">{t('الإصدار 2.0')}</p>
+        <div className="pt-4 md:pb-6 border-t border-gray-700/60 text-xs text-center">
+          <p className="font-medium text-content">{t('مشغل القرآن الكريم')}</p>
+          <p className="mt-1 text-content-secondary">{t('الإصدار 2.0')}</p>
         </div>
       </div>
     </aside>

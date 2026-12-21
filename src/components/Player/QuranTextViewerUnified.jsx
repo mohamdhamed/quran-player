@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { X, Loader, CheckCircle, Zap, BookOpen, AlignRight, Maximize2, Minimize2, BookMarked, Bookmark, Repeat } from 'lucide-react';
+import { X, Loader, BookOpen, AlignRight, Maximize2, Minimize2, BookMarked, Bookmark, Repeat } from 'lucide-react';
 import { usePlayerStore } from '../../store/playerStore';
 import audioPlayer from '../../services/audioPlayer';
 import { useModal } from '../../hooks/useModal';
@@ -293,16 +293,15 @@ function QuranTextViewerContent({ onClose }) {
       >
         {/* Header مدمج */}
         <div className="flex items-center justify-between p-4 border-b border-gray-700/50 gap-2">
-          <div className="flex items-center gap-2 flex-1 min-w-0">
-            <div className="flex items-center gap-1.5 flex-shrink-0">
-              <Zap className="text-spotify-green" size={18} />
-              <CheckCircle className="text-spotify-green" size={16} />
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center flex-shrink-0">
+              <BookOpen className="text-accent" size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-lg font-bold text-white truncate">
-                {currentSurah?.name}
+              <h2 className="text-lg font-bold text-content truncate">
+                سورة {currentSurah?.name}
               </h2>
-              <p className="text-xs text-gray-400 truncate">
+              <p className="text-xs text-content-secondary truncate">
                 {tVerses(currentSurah?.verses || 0)}
                 {reciterInfo && ` • ${reciterInfo.name || reciterInfo.nameEn}`}
               </p>
@@ -310,11 +309,11 @@ function QuranTextViewerContent({ onClose }) {
           </div>
 
           {/* التبديل بين قائمة الآيات وصفحة المصحف والتفسير */}
-          <div className="flex items-center gap-1 bg-black/30 rounded-lg p-1 flex-shrink-0" role="group" aria-label={t('طريقة العرض')}>
+          <div className="flex items-center gap-1 bg-surface-overlay rounded-lg p-1 flex-shrink-0" role="group" aria-label={t('طريقة العرض')}>
             <button
               type="button"
               onClick={() => setMode('text')}
-              className={`p-1.5 rounded-md transition-colors ${mode === 'text' ? 'bg-spotify-green text-on-accent' : 'text-content-secondary hover:text-white'}`}
+              className={`p-1.5 rounded-md transition-colors ${mode === 'text' ? 'bg-accent text-on-accent' : 'text-content-secondary hover:text-content'}`}
               aria-pressed={mode === 'text'}
               aria-label={t('عرض النص كقائمة آيات')}
               title={t('قائمة الآيات')}
@@ -324,7 +323,7 @@ function QuranTextViewerContent({ onClose }) {
             <button
               type="button"
               onClick={() => setMode('mushaf')}
-              className={`p-1.5 rounded-md transition-colors ${mode === 'mushaf' ? 'bg-spotify-green text-on-accent' : 'text-content-secondary hover:text-white'}`}
+              className={`p-1.5 rounded-md transition-colors ${mode === 'mushaf' ? 'bg-accent text-on-accent' : 'text-content-secondary hover:text-content'}`}
               aria-pressed={mode === 'mushaf'}
               aria-label={t('عرض صفحة المصحف')}
               title={t('صفحة المصحف')}
@@ -334,7 +333,7 @@ function QuranTextViewerContent({ onClose }) {
             <button
               type="button"
               onClick={() => setMode('tafsir')}
-              className={`p-1.5 rounded-md transition-colors ${mode === 'tafsir' ? 'bg-spotify-green text-on-accent' : 'text-content-secondary hover:text-white'}`}
+              className={`p-1.5 rounded-md transition-colors ${mode === 'tafsir' ? 'bg-accent text-on-accent' : 'text-content-secondary hover:text-content'}`}
               aria-pressed={mode === 'tafsir'}
               aria-label={t('التفسير الميسر')}
               title={t('التفسير الميسر')}
@@ -350,10 +349,10 @@ function QuranTextViewerContent({ onClose }) {
               onClick={() => setShowLoopBar((v) => !v)}
               className={`p-1.5 rounded-lg transition-all flex-shrink-0 ${
                 loopActive
-                  ? 'bg-spotify-green text-on-accent'
+                  ? 'bg-accent text-on-accent'
                   : showLoopBar
-                    ? 'bg-gray-700 text-white'
-                    : 'hover:bg-gray-700/60 text-content-secondary hover:text-white'
+                    ? 'bg-surface-overlay text-accent'
+                    : 'hover:bg-surface-overlay text-content-secondary hover:text-content'
               }`}
               aria-pressed={showLoopBar || loopActive}
               aria-label={t('تكرار الآيات للحفظ')}
@@ -367,7 +366,7 @@ function QuranTextViewerContent({ onClose }) {
             <button
               type="button"
               onClick={() => setIsFullscreen((v) => !v)}
-              className="p-1.5 hover:bg-gray-700/60 rounded-lg transition-all hover:scale-110 active:scale-95 flex-shrink-0 text-content-secondary hover:text-white"
+              className="p-1.5 hover:bg-surface-overlay rounded-lg transition-all flex-shrink-0 text-content-secondary hover:text-content"
               aria-pressed={isFullscreen}
               aria-label={isFullscreen ? 'الخروج من وضع القراءة' : 'وضع القراءة بملء الشاشة'}
               title={isFullscreen ? 'خروج' : 'ملء الشاشة'}
@@ -379,18 +378,18 @@ function QuranTextViewerContent({ onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-gray-700/60 rounded-lg transition-all hover:scale-110 active:scale-95 flex-shrink-0"
+            className="p-1.5 hover:bg-surface-overlay rounded-lg transition-all flex-shrink-0"
             aria-label={t('إغلاق عارض النص')}
           >
-            <X size={20} className="text-gray-400 hover:text-white transition-colors" />
+            <X size={20} className="text-content-secondary hover:text-content transition-colors" />
           </button>
         </div>
 
         {/* شريط تكرار الآيات للحفظ (A-B Loop) */}
         {showLoopBar && timings.length > 0 && (
-          <div className="px-4 py-3 bg-black/30 border-b border-gray-700/50 flex flex-wrap items-center gap-2 text-xs" dir="rtl">
-            <span className="font-bold text-spotify-green">{t('تكرار للحفظ:')}</span>
-            <label className="flex items-center gap-1 text-gray-300">
+          <div className="px-4 py-3 bg-surface-overlay/70 border-b border-gray-700/50 flex flex-wrap items-center gap-2 text-xs" dir="rtl">
+            <span className="font-bold text-accent">{t('تكرار للحفظ:')}</span>
+            <label className="flex items-center gap-1 text-content-secondary">
               <span>{t('من')}</span>
               <input
                 type="number"
@@ -398,11 +397,11 @@ function QuranTextViewerContent({ onClose }) {
                 max={maxAyahs}
                 value={loopStart}
                 onChange={(e) => setLoopStart(Math.max(1, Math.min(maxAyahs, Number(e.target.value) || 1)))}
-                className="w-14 px-2 py-1 rounded bg-spotify-lightGray border border-gray-700 text-white text-center"
+                className="w-14 px-2 py-1 rounded bg-surface-raised border border-gray-700 text-content text-center"
                 disabled={loopActive}
               />
             </label>
-            <label className="flex items-center gap-1 text-gray-300">
+            <label className="flex items-center gap-1 text-content-secondary">
               <span>{t('إلى')}</span>
               <input
                 type="number"
@@ -410,7 +409,7 @@ function QuranTextViewerContent({ onClose }) {
                 max={maxAyahs}
                 value={loopEnd}
                 onChange={(e) => setLoopEnd(Math.max(1, Math.min(maxAyahs, Number(e.target.value) || 1)))}
-                className="w-14 px-2 py-1 rounded bg-spotify-lightGray border border-gray-700 text-white text-center"
+                className="w-14 px-2 py-1 rounded bg-surface-raised border border-gray-700 text-content text-center"
                 disabled={loopActive}
               />
             </label>
@@ -419,7 +418,7 @@ function QuranTextViewerContent({ onClose }) {
               onChange={(e) => setLoopRepeats(Number(e.target.value))}
               disabled={loopActive}
               aria-label={t('عدد التكرار')}
-              className="px-2 py-1 rounded bg-spotify-lightGray border border-gray-700 text-white"
+              className="px-2 py-1 rounded bg-surface-raised border border-gray-700 text-content"
             >
               <option value={0}>{t('بلا توقف')} (∞)</option>
               <option value={3}>3×</option>
@@ -432,7 +431,7 @@ function QuranTextViewerContent({ onClose }) {
               className={`px-3 py-1 rounded-lg font-bold transition-colors ms-auto ${
                 loopActive
                   ? 'bg-red-500/20 text-red-400 border border-red-500/40 hover:bg-red-500/30'
-                  : 'bg-spotify-green text-on-accent hover:bg-spotify-darkGreen'
+                  : 'bg-accent text-on-accent hover:bg-accent-hover'
               }`}
             >
               {loopActive ? t('إيقاف التكرار') : t('بدء التكرار')}
@@ -448,9 +447,9 @@ function QuranTextViewerContent({ onClose }) {
         >
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <Loader className="animate-spin text-spotify-green mb-4" size={48} />
-              <p className="text-white text-lg mb-2">{t('جاري تحميل التوقيتات الدقيقة...')}</p>
-              <p className="text-gray-400 text-sm">{t('من mp3quran.net ⚡')}</p>
+              <Loader className="animate-spin text-accent mb-4" size={44} />
+              <p className="text-content text-lg mb-2">{t('جاري تحميل التوقيتات الدقيقة...')}</p>
+              <p className="text-content-secondary text-sm">{t('تزامن آية بآية • mp3quran.net')}</p>
             </div>
           ) : mode === 'mushaf' ? (
             mushafTiming ? (
@@ -469,33 +468,62 @@ function QuranTextViewerContent({ onClose }) {
             )
           ) : mode === 'tafsir' && isTafsirLoading ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <Loader className="animate-spin text-spotify-green mb-4" size={40} />
-              <p className="text-gray-300">{t('جاري تحميل التفسير الميسر...')}</p>
+              <Loader className="animate-spin text-accent mb-4" size={40} />
+              <p className="text-content-secondary">{t('جاري تحميل التفسير الميسر...')}</p>
             </div>
           ) : ayahs.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-gray-400">{t('لا توجد بيانات متاحة')}</p>
+              <p className="text-content-secondary">{t('لا توجد بيانات متاحة')}</p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {ayahs.map((ayah) => {
-                const timing = timings.find(item => item.ayah === ayah.numberInSurah);
+            <div className="space-y-3.5">
+              {/* البسملة منفصلة عن الآية الأولى في السور غير الفاتحة والتوبة */}
+              {currentSurah && currentSurah.number !== 1 && currentSurah.number !== 9 && (
+                <p className="text-center font-arabic text-2xl text-accent py-2">
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </p>
+              )}
+
+              {ayahs.map((ayah, idx) => {
+                const timing = timings.find((item) => item.ayah === ayah.numberInSurah);
                 const isActive = currentAyah === ayah.numberInSurah;
                 const bookmarkId = `${currentSurah?.number}:${ayah.numberInSurah}`;
                 const bookmarked = bookmarks.some((b) => b.id === bookmarkId);
+
+                // فصل البسملة من نص الآية الأولى إن كانت ملصقة به
+                let displayText = ayah.text;
+                if (
+                  ayah.numberInSurah === 1 &&
+                  currentSurah?.number !== 1 &&
+                  currentSurah?.number !== 9
+                ) {
+                  displayText = displayText
+                    .replace(/^بِسْمِ\s+[\u0671ا]للَّهِ\s+[\u0671ا]لرَّحْمَٰنِ\s+[\u0671ا]لرَّحِيمِ\s*/, '')
+                    .replace(/^بِسْمِ\s+اللَّهِ\s+الرَّحْمَٰنِ\s+الرَّحِيمِ\s*/, '')
+                    .trim();
+                }
+
                 const tafsirEntry =
                   mode === 'tafsir'
                     ? tafsirAyahs.find((item) => item.numberInSurah === ayah.numberInSurah)
                     : null;
-                
+                const prevTafsirEntry =
+                  mode === 'tafsir' && idx > 0
+                    ? tafsirAyahs.find((item) => item.numberInSurah === ayahs[idx - 1].numberInSurah)
+                    : null;
+                const isSameTafsirAsPrev =
+                  Boolean(tafsirEntry?.text) &&
+                  Boolean(prevTafsirEntry?.text) &&
+                  tafsirEntry.text.trim() === prevTafsirEntry.text.trim();
+
                 return (
                   <div
                     key={ayah.number}
                     ref={(el) => (ayahRefs.current[ayah.numberInSurah] = el)}
-                    className={`p-4 rounded-lg transition-all duration-300 ${
+                    className={`p-4 rounded-xl transition-all duration-200 border ${
                       isActive
-                        ? 'bg-spotify-green bg-opacity-20 border-2 border-spotify-green shadow-lg'
-                        : 'bg-gray-800 border-2 border-transparent hover:border-gray-700'
+                        ? 'bg-accent/15 border-accent/60 shadow-sm'
+                        : 'bg-surface-overlay/50 border-transparent hover:border-gray-700/70'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -503,10 +531,10 @@ function QuranTextViewerContent({ onClose }) {
                         type="button"
                         onClick={() => timing && handleSeekToAyah(timing.startTime)}
                         disabled={!timing}
-                        className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
+                        className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
                           isActive
-                            ? 'bg-spotify-green text-on-accent shadow-lg scale-110'
-                            : 'bg-gray-700 text-gray-300 hover:bg-spotify-green/30'
+                            ? 'bg-accent text-on-accent shadow-sm'
+                            : 'bg-surface-raised border border-gray-700/60 text-content-secondary hover:border-accent hover:text-accent'
                         }`}
                         title={timing ? t('الانتقال إلى هذه الآية') : undefined}
                       >
@@ -516,26 +544,22 @@ function QuranTextViewerContent({ onClose }) {
                         <p
                           className={`text-2xl leading-loose font-arabic ${
                             isActive
-                              ? 'text-white font-semibold'
-                              : 'text-gray-300'
+                              ? 'text-content font-semibold'
+                              : 'text-content/90'
                           }`}
                         >
-                          {ayah.text}
+                          {displayText || ayah.text}
                         </p>
                         {mode === 'tafsir' && tafsirEntry && (
-                          <p className="mt-3 p-3 rounded-lg bg-black/30 border-r-2 border-spotify-green text-sm leading-relaxed text-gray-200">
-                            {tafsirEntry.text}
-                          </p>
-                        )}
-                        {timing && (
-                          <div className="mt-2 flex items-center gap-4 text-xs">
-                            <div className="text-content-secondary">
-                              ⏱️ {timing.startTime.toFixed(1)}s - {timing.endTime.toFixed(1)}s
-                            </div>
-                            <div className="text-spotify-green">
-                              ⚡ {timing.duration.toFixed(1)}s
-                            </div>
-                          </div>
+                          isSameTafsirAsPrev ? (
+                            <p className="mt-2 text-xs text-content-secondary italic">
+                              {t('تفسير مشترك مع الآية السابقة')}
+                            </p>
+                          ) : (
+                            <p className="mt-3 p-3.5 rounded-xl bg-surface-raised border-r-2 border-accent text-sm leading-relaxed text-content">
+                              {tafsirEntry.text}
+                            </p>
+                          )
                         )}
                       </div>
                       <button
@@ -545,13 +569,13 @@ function QuranTextViewerContent({ onClose }) {
                             surahNumber: currentSurah.number,
                             surahName: currentSurah.name,
                             ayahNumber: ayah.numberInSurah,
-                            ayahText: ayah.text
+                            ayahText: displayText || ayah.text
                           })
                         }
                         className={`p-2 rounded-lg transition-colors flex-shrink-0 ${
                           bookmarked
-                            ? 'text-spotify-green bg-spotify-green/15'
-                            : 'text-gray-400 hover:text-spotify-green hover:bg-gray-700/60'
+                            ? 'text-accent bg-accent/15'
+                            : 'text-content-secondary hover:text-accent hover:bg-surface-raised'
                         }`}
                         aria-label={bookmarked ? t('إزالة العلامة المرجعية') : t('حفظ علامة مرجعية')}
                         title={bookmarked ? t('إزالة العلامة المرجعية') : t('حفظ علامة مرجعية')}

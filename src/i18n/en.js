@@ -313,6 +313,15 @@ export const en = {
   'تغيير وضع التكرار': 'Cycle repeat mode',
   'آية موقّتة': 'timed verses',
   'متاحة': 'available',
+  'الاسم الإنجليزي': 'English Name',
+  'تفسير مشترك مع الآية السابقة': 'Shared tafsir with the previous verse',
+  'ابدأ بإضافة السور المفضلة لديك بالضغط على أيقونة القلب':
+    'Start adding your favorite surahs by tapping the heart icon',
+  'نصيحة:': 'Tip:',
+  'استخدم اختصارات لوحة المفاتيح للتحكم السريع بالمشغل دون استخدام الماوس':
+    'Use keyboard shortcuts to control the player quickly without a mouse',
+  'قراء': 'reciters',
+  'مسح البحث': 'Clear search',
 
   // ── الأخطاء ───────────────────────────────────────────────────
   'عذراً، حدث خطأ': 'Something went wrong',

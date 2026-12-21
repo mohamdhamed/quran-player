@@ -100,7 +100,7 @@ function ProgressBar({
                     onMouseLeave={handleProgressLeave}
                 >
                     <div
-                        className="absolute top-0 h-full bg-gradient-to-l from-spotify-green via-green-500 to-green-400 rounded-full transition-all duration-200"
+                        className="absolute top-0 h-full bg-gradient-to-l from-accent to-accent-hover rounded-full transition-all duration-200"
                         style={{ width: `${progressPercentage}%`, [isRtl ? 'right' : 'left']: 0 }}
                     >
                         <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
@@ -109,7 +109,7 @@ function ProgressBar({
                     {/* Hover Tooltip */}
                     {hoveredTime !== null && (
                         <div
-                            className="absolute -top-10 transform -translate-x-1/2 bg-spotify-lightGray px-3 py-1.5 rounded-lg text-xs font-semibold shadow-xl border border-gray-700 whitespace-nowrap pointer-events-none"
+                            className="absolute -top-10 transform -translate-x-1/2 bg-surface-overlay px-3 py-1.5 rounded-lg text-xs font-semibold text-content shadow-xl border border-gray-700 whitespace-nowrap pointer-events-none"
                             style={{ [isRtl ? 'right' : 'left']: `${hoverPosition}%`, transform: `translateX(${isRtl ? '50%' : '-50%'})` }}
                         >
                             {formatTime(hoveredTime)}
@@ -119,7 +119,7 @@ function ProgressBar({
 
                 {/* Time Display */}
                 {showTimeLabels && (
-                    <div className="flex justify-between mt-3 text-sm text-gray-400">
+                    <div className="flex justify-between mt-3 text-sm text-content-secondary">
                         <span>{formatTime(currentTime)}</span>
                         <span>{formatTime(duration)}</span>
                     </div>
@@ -133,7 +133,7 @@ function ProgressBar({
         <div className="px-6 pt-3 pb-2">
             <div className="flex items-center gap-4">
                 {/* Current Time */}
-                <span className="text-xs text-gray-400 font-mono w-11 text-right transition-all duration-200 hover:text-spotify-green hover:scale-105">
+                <span className="text-xs text-content-secondary font-mono w-11 text-right transition-all duration-200 hover:text-accent hover:scale-105">
                     {formatTime(currentTime)}
                 </span>
 
@@ -148,17 +148,17 @@ function ProgressBar({
                         onMouseLeave={handleProgressLeave}
                     >
                         {/* Background Glow */}
-                        <div className="absolute inset-0 bg-spotify-green/5 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div className="absolute inset-0 bg-accent/5 rounded-full blur-sm opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
-                        {/* Progress Fill with Gradient */}
+                        {/* Progress Fill with Gold Gradient */}
                         <div
-                            className="absolute h-full bg-gradient-to-l from-spotify-green via-green-400 to-green-300 rounded-full transition-all duration-150 shadow-lg shadow-spotify-green/20"
+                            className="absolute h-full bg-gradient-to-l from-accent to-accent-hover rounded-full transition-all duration-150 shadow-lg shadow-accent/20"
                             style={{ width: `${progressPercentage}%`, [isRtl ? 'right' : 'left']: 0 }}
                         >
                             {/* Playhead */}
-                            <div className="absolute left-0 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-white rounded-full opacity-0 group-hover:opacity-100 shadow-xl shadow-spotify-green/40 transition-all duration-200 scale-0 group-hover:scale-100 ring-2 ring-spotify-green/30"></div>
+                            <div className="absolute left-0 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-white rounded-full opacity-0 group-hover:opacity-100 shadow-xl shadow-accent/40 transition-all duration-200 scale-0 group-hover:scale-100 ring-2 ring-accent/30"></div>
 
-                            {/* Wave Animation when playing */}
+                            {/* Subtle Pulse when playing */}
                             {isPlaying && (
                                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-full bg-white/40 blur-sm animate-pulse"></div>
                             )}

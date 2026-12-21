@@ -34,6 +34,8 @@ export default {
         white: token('white'),
         black: token('black'),
         gray: {
+          100: token('gray-100'),
+          200: token('gray-200'),
           300: token('gray-300'),
           400: token('gray-400'),
           500: token('gray-500'),

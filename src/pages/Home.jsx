@@ -421,7 +421,7 @@ export default function Home() {
           </span>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
+        <div className="flex gap-3 overflow-x-auto pb-2.5 -mx-1 px-1 subtle-scrollbar">
           {reciters.map((reciter) => {
             const isSelected = reciter.id === currentReciter;
             const displayName = language === 'en' ? reciter.nameEn : reciter.name;

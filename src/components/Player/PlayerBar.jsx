@@ -69,7 +69,7 @@ export default function PlayerBar() {
     setDuration,
     cycleRepeatMode,
     toggleFavorite,
-    isFavorite,
+    favorites,
     clearPendingAyahJump,
     clearSleepTimer
   } = usePlayerStore(
@@ -92,7 +92,7 @@ export default function PlayerBar() {
       setDuration: state.setDuration,
       cycleRepeatMode: state.cycleRepeatMode,
       toggleFavorite: state.toggleFavorite,
-      isFavorite: state.isFavorite,
+      favorites: state.favorites,
       clearPendingAyahJump: state.clearPendingAyahJump,
       clearSleepTimer: state.clearSleepTimer
     }))
@@ -292,6 +292,7 @@ export default function PlayerBar() {
   }
 
   const activeReciter = quranService.getReciterById(currentReciter);
+  const isCurrentFavorite = favorites.some((fav) => fav.number === currentSurah.number);
 
   return (
     <>
@@ -364,7 +365,7 @@ export default function PlayerBar() {
             <SurahInfo
               currentSurah={currentSurah}
               isPlaying={isPlaying}
-              isFavorite={isFavorite(currentSurah)}
+              isFavorite={isCurrentFavorite}
               onToggleFavorite={toggleFavorite}
               onExpand={handleOpenExpanded}
             />
@@ -421,7 +422,8 @@ export default function PlayerBar() {
         onPreviousSurah={previousSurah}
         onCycleRepeatMode={cycleRepeatMode}
         onToggleFavorite={toggleFavorite}
-        isFavorite={isFavorite(currentSurah)}
+        onOpenTextViewer={handleOpenTextViewer}
+        isFavorite={isCurrentFavorite}
       />
     </>
   );

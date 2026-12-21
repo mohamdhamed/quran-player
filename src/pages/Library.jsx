@@ -55,34 +55,34 @@ const Library = memo(function Library() {
   }, [searchQuery, filterMode, offlineSurahsForReciter]);
 
   return (
-    <div className="p-8 pb-32 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 pb-32 animate-fadeIn">
       {/* Header */}
       <div className="mb-8 animate-slideDown">
-        <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-white to-spotify-green bg-clip-text text-transparent">
+        <h1 className="text-3xl md:text-4xl font-bold text-content mb-4">
           {t('المكتبة')}
         </h1>
         
         {/* Search & Filter */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="relative max-w-md flex-1">
-            <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 transition-all" size={20} />
+            <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 text-content-secondary transition-all" size={20} />
             <input
               type="text"
               placeholder={t('ابحث عن سورة...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input pr-12 transition-smooth focus:scale-[1.02]"
+              className="search-input pr-12"
             />
           </div>
 
-          <div className="flex items-center gap-2" role="group" aria-label={t('تصفية السور')}>
+          <div className="flex items-center gap-2 flex-wrap" role="group" aria-label={t('تصفية السور')}>
             <button
               type="button"
               onClick={() => setFilterMode('all')}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+              className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
                 filterMode === 'all'
-                  ? 'bg-spotify-green text-on-accent'
-                  : 'bg-spotify-lightGray text-gray-300 hover:bg-gray-700'
+                  ? 'bg-accent text-on-accent'
+                  : 'bg-surface-raised border border-gray-800 text-content-secondary hover:text-content hover:border-accent/40'
               }`}
             >
               {t('الكل')} ({surahsData.length})
@@ -90,10 +90,10 @@ const Library = memo(function Library() {
             <button
               type="button"
               onClick={() => setFilterMode('offline')}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-1.5 ${
+              className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors flex items-center gap-1.5 ${
                 filterMode === 'offline'
-                  ? 'bg-spotify-green text-on-accent'
-                  : 'bg-spotify-lightGray text-gray-300 hover:bg-gray-700'
+                  ? 'bg-accent text-on-accent'
+                  : 'bg-surface-raised border border-gray-800 text-content-secondary hover:text-content hover:border-accent/40'
               }`}
             >
               <Download size={15} />
@@ -106,13 +106,13 @@ const Library = memo(function Library() {
       {/* لو في بحث أو فلتر أوفلاين، نعرض النتائج مباشرة */}
       {searchQuery.trim() || filterMode === 'offline' ? (
         <div>
-          <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+          <h2 className="text-xl md:text-2xl font-bold text-content mb-5 flex items-center gap-2">
             {filterMode === 'offline' ? (
-              <Download size={24} className="text-spotify-green" />
+              <Download size={22} className="text-accent" />
             ) : (
-              <Search size={24} className="text-spotify-green" />
+              <Search size={22} className="text-accent" />
             )}
-            {filterMode === 'offline' ? t('المحفوظة بدون نت') : t('نتائج البحث')} ({filteredSurahs.length})
+            <span>{filterMode === 'offline' ? t('المحفوظة بدون نت') : t('نتائج البحث')} ({filteredSurahs.length})</span>
           </h2>
           {filteredSurahs.length > 0 && (
             <SurahsList 
@@ -130,11 +130,11 @@ const Library = memo(function Library() {
         <>
           {/* Popular Surahs Grid */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-              <Heart size={24} className="text-spotify-green" />
-              {t('الأكثر استماعاً')}
+            <h2 className="text-xl md:text-2xl font-bold text-content mb-5 flex items-center gap-2">
+              <Heart size={22} className="text-accent" />
+              <span>{t('الأكثر استماعاً')}</span>
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
               {popularSurahs.map((surah, index) => (
                 <SurahCard 
                   key={surah.number} 
@@ -143,7 +143,7 @@ const Library = memo(function Library() {
                   playSurah={playSurah}
                   isFavorite={favorites.some(fav => fav.number === surah.number)}
                   toggleFavorite={toggleFavorite}
-                  delay={index * 50}
+                  delay={index * 40}
                 />
               ))}
             </div>
@@ -151,9 +151,9 @@ const Library = memo(function Library() {
 
           {/* All Surahs List */}
           <div>
-            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-              <BookOpen size={24} className="text-spotify-green" />
-              {t('جميع السور')}
+            <h2 className="text-xl md:text-2xl font-bold text-content mb-5 flex items-center gap-2">
+              <BookOpen size={22} className="text-accent" />
+              <span>{t('جميع السور')}</span>
             </h2>
             <SurahsList 
               surahs={surahsData} 
@@ -169,17 +169,17 @@ const Library = memo(function Library() {
       )}
 
       {filteredSurahs.length === 0 && (
-        <div className="text-center py-20 text-gray-400 animate-fadeIn">
+        <div className="text-center py-20 text-content-secondary animate-fadeIn">
           {filterMode === 'offline' ? (
             <>
               <Download size={48} className="mx-auto mb-4 opacity-50" />
-              <p className="text-xl">{t('لا توجد سور محفوظة بدون نت لهذا القارئ')}</p>
+              <p className="text-xl text-content">{t('لا توجد سور محفوظة بدون نت لهذا القارئ')}</p>
               <p className="text-sm mt-2">{t('اضغط على زر التحميل بجانب أي سورة لحفظها للاستماع بدون إنترنت')}</p>
             </>
           ) : (
             <>
               <Search size={48} className="mx-auto mb-4 opacity-50" />
-              <p className="text-xl">{t('لم يتم العثور على نتائج')}</p>
+              <p className="text-xl text-content">{t('لم يتم العثور على نتائج')}</p>
               <p className="text-sm mt-2">{t('جرب البحث بكلمات مختلفة')}</p>
             </>
           )}
@@ -194,15 +194,13 @@ function SurahCard({ surah, isPlaying, playSurah, isFavorite, toggleFavorite, de
   const { t, tVerses } = useTranslation();
   const tiltRef = useRef(null);
 
-  // الزاوية بتتكتب كمتغيرات CSS على العنصر مباشرةً.
-  // كانت في useState، يعني كل حركة ماوس = re-render للكارت.
   const handleMouseMove = (e) => {
     const el = tiltRef.current;
     if (!el) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -20;
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -14;
 
     el.style.setProperty('--tilt-y', `${x}deg`);
     el.style.setProperty('--tilt-x', `${y}deg`);
@@ -215,6 +213,8 @@ function SurahCard({ surah, isPlaying, playSurah, isFavorite, toggleFavorite, de
     el.style.setProperty('--tilt-x', '0deg');
   };
 
+  const isMeccan = surah.revelationType === 'Meccan';
+
   return (
     <div 
       className="group cursor-pointer animate-slideUp relative"
@@ -225,108 +225,84 @@ function SurahCard({ surah, isPlaying, playSurah, isFavorite, toggleFavorite, de
     >
       <div
         ref={tiltRef}
-        className="tilt-card bg-gradient-to-br from-spotify-lightGray to-gray-800/50 rounded-2xl p-6 hover:from-gray-700/70 hover:to-gray-800/70 relative overflow-hidden h-72 border border-gray-700/30 hover:border-spotify-green/50"
+        className={`tilt-card bg-surface-raised hover:bg-surface-overlay/70 rounded-2xl p-4 sm:p-5 relative overflow-hidden h-56 sm:h-60 border transition-colors flex flex-col ${
+          isPlaying ? 'border-accent/60 bg-accent/10' : 'border-gray-800 hover:border-accent/45'
+        }`}
       >
-      {/* Background Pattern - Enhanced */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `
-            radial-gradient(circle at 20% 30%, rgba(200, 162, 83, 0.35) 0%, transparent 50%),
-            radial-gradient(circle at 80% 70%, rgba(200, 162, 83, 0.25) 0%, transparent 50%),
-            linear-gradient(135deg, rgba(200, 162, 83, 0.06) 0%, transparent 50%)
-          `
-        }} />
-      </div>
-
-      {/* Decorative Corner */}
-      <div className="absolute top-0 right-0 w-32 h-32 opacity-5">
-        <div className="absolute inset-0 bg-gradient-to-br from-spotify-green to-transparent rounded-bl-full"></div>
-      </div>
-
-      {/* Content */}
-      <div className="relative h-full flex flex-col">
         {/* Header: Number + Favorite Button */}
-        <div className="flex justify-between items-center mb-3">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-lg bg-spotify-green/10 border-2 border-spotify-green/30 flex items-center justify-center backdrop-blur-sm group-hover:bg-spotify-green/20 group-hover:border-spotify-green/50 transition-all">
-              <span className="text-sm font-bold text-spotify-green">{surah.number}</span>
-            </div>
+        <div className="flex justify-between items-center relative z-10">
+          <div className="w-9 h-9 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center">
+            <span className="text-sm font-bold text-accent">{surah.number}</span>
           </div>
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               toggleFavorite(surah);
             }}
-            className="p-2 hover:bg-red-500/20 rounded-full transition-all z-10 backdrop-blur-sm"
+            aria-label={isFavorite ? t('إزالة من المفضلة') : t('إضافة للمفضلة')}
+            className="p-2 hover:bg-accent/15 rounded-full transition-colors z-10"
           >
             <Heart 
-              size={20} 
-              className={`transition-all ${isFavorite ? 'fill-red-500 text-red-500 animate-pulse' : 'text-gray-400 hover:text-red-500'}`}
+              size={18} 
+              fill={isFavorite ? 'currentColor' : 'none'}
+              className={`transition-colors ${isFavorite ? 'text-accent' : 'text-content-secondary hover:text-accent'}`}
             />
           </button>
         </div>
 
-        {/* Surah Name - كبير ومركزي */}
-        <div className="flex-1 flex flex-col justify-center items-center text-center transition-all duration-500 ease-out group-hover:-translate-y-4">
-          <h3 className="text-3xl font-bold arabic-text mb-2 group-hover:text-spotify-green transition-all duration-300 group-hover:scale-110" dir="rtl" style={{ lineHeight: '1.4' }}>
+        {/* Surah Name - متوازن بدون فراغ كبير */}
+        <div className="flex-1 flex flex-col justify-center items-center text-center py-2 relative z-10">
+          <h3 className="text-2xl sm:text-3xl font-bold font-arabic text-content group-hover:text-accent transition-colors leading-snug" dir="rtl">
             {surah.name}
           </h3>
-          <p className="text-base text-gray-400 mb-1 transition-all duration-400 group-hover:opacity-70">{surah.nameEn}</p>
-          <p className="text-xs text-content-secondary mb-4 transition-all duration-400 group-hover:opacity-50">{surah.nameTranslation}</p>
-          
-          {/* Play Button - تحت الاسم */}
-          <button 
-            onClick={(e) => {
-              e.stopPropagation();
-              playSurah(surah);
-            }}
-            className="w-14 h-14 rounded-full bg-accent text-on-accent hover:bg-accent-hover hover:scale-105 transition-all duration-200 shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100"
-            aria-label={`تشغيل سورة ${surah.name}`}
-          >
-            <Play size={22} fill="currentColor" className="mr-0.5" />
-          </button>
+          <p className="text-sm text-content-secondary mt-1 truncate max-w-full">{surah.nameEn}</p>
         </div>
-        
-        {/* Info - أسفل الكارت */}
-        <div className="mt-auto flex items-center justify-between gap-2 text-xs pt-2 border-t border-gray-700/40">
-          <span className={`px-2.5 py-1 rounded-full font-semibold whitespace-nowrap ${
-            surah.revelationType === 'Meccan' 
-              ? 'bg-meccan/15 text-meccan border border-meccan/30' 
-              : 'bg-medinan/15 text-medinan border border-medinan/30'
+
+        {/* Footer Info + Inline Play/Playing Indicator */}
+        <div className="mt-auto flex items-center justify-between gap-2 text-xs pt-2.5 border-t border-gray-800/80 relative z-10">
+          <span className={`px-2 py-0.5 rounded-full font-semibold whitespace-nowrap border ${
+            isMeccan
+              ? 'bg-meccan/15 text-meccan border-meccan/30'
+              : 'bg-medinan/15 text-medinan border-medinan/30'
           }`}>
-            {t(surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية')}
+            {t(isMeccan ? 'مكية' : 'مدنية')}
           </span>
           <span className="text-content-secondary font-medium whitespace-nowrap">
             {tVerses(surah.verses)}
           </span>
         </div>
 
-        {/* Playing Indicator - في المنتصف فوق الفوتر بعيداً عن الرقم والقلب */}
+        {/* Playing indicator bar cleanly at bottom edge */}
         {isPlaying && (
-          <div className="mb-2 flex justify-center" aria-hidden="true">
-            <div className="px-2.5 py-1 rounded-full bg-accent/20 border border-accent/40 flex gap-0.5 items-end">
-              <div className="w-0.5 h-2.5 bg-accent rounded-full animate-pulse"></div>
-              <div className="w-0.5 h-4 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-              <div className="w-0.5 h-3 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
-            </div>
-          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-accent" aria-hidden="true" />
         )}
-      </div>
+
+        {/* Hover play pill inside card bounds (never clips!) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            playSurah(surah);
+          }}
+          className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-accent text-on-accent hover:bg-accent-hover shadow-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20"
+          aria-label={`تشغيل سورة ${surah.name}`}
+        >
+          <Play size={20} fill="currentColor" className="ms-0.5" />
+        </button>
       </div>
     </div>
   );
 }
 
-// Surahs List Component (Responsive Table)
+// Surahs List Component (Responsive Table — بدون سكرول مزدوج)
 function SurahsList({ surahs, currentSurah, playSurah, favorites, toggleFavorite, showPlaylistMenu, setShowPlaylistMenu }) {
   const { t, tVerses } = useTranslation();
   return (
-    <div className="bg-surface-raised rounded-2xl overflow-hidden animate-slideUp shadow-xl border border-gray-700/50" dir="rtl">
-      {/* Scrollable Container */}
-      <div className="overflow-y-auto max-h-[600px] custom-scrollbar">
+    <div className="bg-surface-raised rounded-2xl overflow-hidden animate-slideUp shadow-sm border border-gray-800" dir="rtl">
+      <div className="overflow-x-auto">
         <table className="w-full table-fixed md:table-auto" dir="rtl">
-          {/* Fixed Header */}
-          <thead className="sticky top-0 z-10 border-b border-gray-700/60 bg-surface-overlay">
+          <thead className="border-b border-gray-800 bg-surface-overlay/70">
             <tr className="text-content-secondary text-xs md:text-sm font-bold">
               <th className="p-3 md:p-4 w-12 md:w-16 text-center">
                 <span className="text-accent">#</span>
@@ -334,8 +310,8 @@ function SurahsList({ surahs, currentSurah, playSurah, favorites, toggleFavorite
               <th className="p-3 md:p-4 text-right">
                 <span>{t('اسم السورة')}</span>
               </th>
-              <th className="p-4 hidden md:table-cell w-48" dir="ltr">
-                <span className="block text-left">Name</span>
+              <th className="p-4 hidden md:table-cell w-48 text-right">
+                <span>{t('الاسم الإنجليزي')}</span>
               </th>
               <th className="p-4 hidden sm:table-cell w-28">{t('الآيات')}</th>
               <th className="p-4 hidden lg:table-cell w-28">{t('النوع')}</th>
@@ -350,7 +326,7 @@ function SurahsList({ surahs, currentSurah, playSurah, favorites, toggleFavorite
             return (
               <tr
                 key={surah.number}
-                className={`group border-b border-gray-800/60 hover:bg-surface-overlay/70 transition-colors cursor-pointer ${
+                className={`group border-b border-gray-800/60 last:border-b-0 hover:bg-surface-overlay/60 transition-colors cursor-pointer ${
                   isPlaying ? 'bg-accent/10 border-accent/30' : ''
                 }`}
                 onClick={() => playSurah(surah)}

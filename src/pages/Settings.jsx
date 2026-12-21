@@ -1,5 +1,5 @@
 import { useMemo, memo, useState, useEffect, useRef } from 'react';
-import { Volume2, Gauge, User, Download, Upload, Wifi, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Keyboard } from 'lucide-react';
+import { Volume2, Gauge, User, Download, Upload, Wifi, Moon, Sun, Globe, Palette, Shield, Info, Trash2, HardDrive, Keyboard, Check, Heart } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
 import { useOfflineStore } from '../store/offlineStore';
 import quranService from '../services/QuranService';
@@ -63,12 +63,12 @@ const Settings = memo(function Settings() {
   const reciters = useMemo(() => quranService.getReciters(), []);
 
   const speeds = [
-    { value: 0.5, label: '0.5x - بطيء جداً', icon: '🐢' },
-    { value: 0.75, label: '0.75x - بطيء', icon: '🚶' },
-    { value: 1, label: '1x - عادي', icon: '▶️' },
-    { value: 1.25, label: '1.25x - سريع', icon: '🏃' },
-    { value: 1.5, label: '1.5x - سريع جداً', icon: '🚀' },
-    { value: 2, label: '2x - أسرع', icon: '⚡' }
+    { value: 0.5, label: '0.5x - بطيء جداً' },
+    { value: 0.75, label: '0.75x - بطيء' },
+    { value: 1, label: '1x - عادي' },
+    { value: 1.25, label: '1.25x - سريع' },
+    { value: 1.5, label: '1.5x - سريع جداً' },
+    { value: 2, label: '2x - أسرع' }
   ];
 
   const handleClearCache = async () => {
@@ -127,69 +127,75 @@ const Settings = memo(function Settings() {
     (cacheInfo?.search?.searches || 0);
 
   return (
-    <div className="p-8 pb-32 animate-fadeIn">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 pb-32 animate-fadeIn">
       {/* Header */}
       <div className="mb-8 animate-slideDown">
-        <h1 className="text-4xl font-bold mb-2">{t('الإعدادات')}</h1>
-        <p className="text-gray-400">{t('تخصيص تجربة الاستماع الخاصة بك')}</p>
+        <h1 className="text-3xl md:text-4xl font-bold text-content mb-2">{t('الإعدادات')}</h1>
+        <p className="text-content-secondary">{t('تخصيص تجربة الاستماع الخاصة بك')}</p>
       </div>
 
-      <div className="max-w-4xl space-y-6">
+      <div className="space-y-6">
         {/* Theme Settings */}
-        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all hover:shadow-xl hover:shadow-spotify-green/10 animate-slideUp">
+        <section className="bg-surface-raised border border-gray-800 rounded-2xl p-5 sm:p-6 animate-slideUp">
           <div className="flex items-center gap-3 mb-4">
-            <Palette className="text-spotify-green transition-transform hover:scale-110" size={24} />
-            <h2 className="text-2xl font-bold">{t('المظهر')}</h2>
+            <Palette className="text-accent" size={22} />
+            <h2 className="text-xl sm:text-2xl font-bold text-content">{t('المظهر')}</h2>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button
+              type="button"
               onClick={() => setTheme('dark')}
-              className={`p-4 rounded-lg transition-all duration-300 hover-lift ${
+              className={`p-4 rounded-xl transition-all duration-200 border ${
                 theme === 'dark'
-                  ? 'bg-spotify-green text-on-accent shadow-lg shadow-spotify-green/30'
-                  : 'bg-spotify-gray hover:bg-gray-700'
+                  ? 'bg-accent text-on-accent border-accent shadow-md'
+                  : 'bg-surface-overlay/60 border-gray-800 hover:border-accent/40 text-content'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                  theme === 'dark' ? 'bg-white/20' : 'bg-spotify-green/20'
+                <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${
+                  theme === 'dark' ? 'bg-on-accent/15' : 'bg-accent/15'
                 }`}>
-                  <Moon size={24} className={theme === 'dark' ? 'text-white' : 'text-spotify-green'} />
+                  <Moon size={20} className={theme === 'dark' ? 'text-on-accent' : 'text-accent'} />
                 </div>
-                <div className="flex-1 text-right">
+                <div className="flex-1 min-w-0 text-right">
                   <p className="font-semibold">{t('الوضع الداكن')}</p>
-                  <p className="text-sm opacity-70">{t('افتراضي')}</p>
+                  <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-on-accent/85' : 'text-content-secondary'}`}>
+                    {t('افتراضي')}
+                  </p>
                 </div>
                 {theme === 'dark' && (
-                  <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center animate-scaleIn">
-                    <span className="text-spotify-green text-lg">✓</span>
+                  <div className="w-6 h-6 bg-on-accent text-accent rounded-full flex items-center justify-center flex-shrink-0">
+                    <Check size={14} strokeWidth={3} />
                   </div>
                 )}
               </div>
             </button>
 
             <button
+              type="button"
               onClick={() => setTheme('light')}
-              className={`p-4 rounded-lg transition-all duration-300 hover-lift ${
+              className={`p-4 rounded-xl transition-all duration-200 border ${
                 theme === 'light'
-                  ? 'bg-spotify-green text-on-accent shadow-lg shadow-spotify-green/30'
-                  : 'bg-spotify-gray hover:bg-gray-700'
+                  ? 'bg-accent text-on-accent border-accent shadow-md'
+                  : 'bg-surface-overlay/60 border-gray-800 hover:border-accent/40 text-content'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                  theme === 'light' ? 'bg-white/20' : 'bg-spotify-green/20'
+                <div className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${
+                  theme === 'light' ? 'bg-on-accent/15' : 'bg-accent/15'
                 }`}>
-                  <Sun size={24} className={theme === 'light' ? 'text-white' : 'text-spotify-green'} />
+                  <Sun size={20} className={theme === 'light' ? 'text-on-accent' : 'text-accent'} />
                 </div>
-                <div className="flex-1 text-right">
+                <div className="flex-1 min-w-0 text-right">
                   <p className="font-semibold">{t('الوضع الفاتح')}</p>
-                  <p className="text-sm opacity-70">{t('خلفية فاتحة للقراءة نهاراً')}</p>
+                  <p className={`text-xs mt-0.5 ${theme === 'light' ? 'text-on-accent/85' : 'text-content-secondary'}`}>
+                    {t('خلفية فاتحة للقراءة نهاراً')}
+                  </p>
                 </div>
                 {theme === 'light' && (
-                  <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center animate-scaleIn">
-                    <span className="text-spotify-green text-lg">✓</span>
+                  <div className="w-6 h-6 bg-on-accent text-accent rounded-full flex items-center justify-center flex-shrink-0">
+                    <Check size={14} strokeWidth={3} />
                   </div>
                 )}
               </div>
@@ -198,52 +204,66 @@ const Settings = memo(function Settings() {
         </section>
 
         {/* Language Settings */}
-        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all hover:shadow-xl hover:shadow-spotify-green/10 animate-slideUp">
+        <section className="bg-surface-raised border border-gray-800 rounded-2xl p-5 sm:p-6 animate-slideUp">
           <div className="flex items-center gap-3 mb-4">
-            <Globe className="text-spotify-green transition-transform hover:scale-110" size={24} />
-            <h2 className="text-2xl font-bold">{t('اللغة')}</h2>
+            <Globe className="text-accent" size={22} />
+            <h2 className="text-xl sm:text-2xl font-bold text-content">{t('اللغة')}</h2>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button
+              type="button"
               onClick={() => setLanguage('ar')}
-              className={`p-4 rounded-lg transition-all duration-300 hover-lift ${
+              className={`p-4 rounded-xl transition-all duration-200 border ${
                 language === 'ar'
-                  ? 'bg-spotify-green text-on-accent shadow-lg shadow-spotify-green/30'
-                  : 'bg-spotify-gray hover:bg-gray-700'
+                  ? 'bg-accent text-on-accent border-accent shadow-md'
+                  : 'bg-surface-overlay/60 border-gray-800 hover:border-accent/40 text-content'
               }`}
             >
-              <div className="flex items-center gap-3 justify-between">
-                <span className="text-2xl">🇸🇦</span>
-                <div className="flex-1 text-right">
+              <div className="flex items-center gap-3">
+                <div className={`w-11 h-11 rounded-full flex items-center justify-center font-arabic font-bold text-lg flex-shrink-0 ${
+                  language === 'ar' ? 'bg-on-accent/15 text-on-accent' : 'bg-accent/15 text-accent'
+                }`}>
+                  ع
+                </div>
+                <div className="flex-1 min-w-0 text-right">
                   <p className="font-semibold">{t('العربية')}</p>
-                  <p className="text-sm opacity-70">{t('الافتراضية')}</p>
+                  <p className={`text-xs mt-0.5 ${language === 'ar' ? 'text-on-accent/85' : 'text-content-secondary'}`}>
+                    {t('الافتراضية')}
+                  </p>
                 </div>
                 {language === 'ar' && (
-                  <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center animate-scaleIn">
-                    <span className="text-spotify-green text-lg">✓</span>
+                  <div className="w-6 h-6 bg-on-accent text-accent rounded-full flex items-center justify-center flex-shrink-0">
+                    <Check size={14} strokeWidth={3} />
                   </div>
                 )}
               </div>
             </button>
 
             <button
+              type="button"
               onClick={() => setLanguage('en')}
-              className={`p-4 rounded-lg transition-all duration-300 hover-lift ${
+              className={`p-4 rounded-xl transition-all duration-200 border ${
                 language === 'en'
-                  ? 'bg-spotify-green text-on-accent shadow-lg shadow-spotify-green/30'
-                  : 'bg-spotify-gray hover:bg-gray-700'
+                  ? 'bg-accent text-on-accent border-accent shadow-md'
+                  : 'bg-surface-overlay/60 border-gray-800 hover:border-accent/40 text-content'
               }`}
             >
-              <div className="flex items-center gap-3 justify-between">
-                <span className="text-2xl">🇬🇧</span>
-                <div className="flex-1 text-right">
+              <div className="flex items-center gap-3">
+                <div className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${
+                  language === 'en' ? 'bg-on-accent/15 text-on-accent' : 'bg-accent/15 text-accent'
+                }`}>
+                  EN
+                </div>
+                <div className="flex-1 min-w-0 text-right">
                   <p className="font-semibold">English</p>
-                  <p className="text-sm opacity-70">{t('واجهة إنجليزية')}</p>
+                  <p className={`text-xs mt-0.5 ${language === 'en' ? 'text-on-accent/85' : 'text-content-secondary'}`}>
+                    {t('واجهة إنجليزية')}
+                  </p>
                 </div>
                 {language === 'en' && (
-                  <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center animate-scaleIn">
-                    <span className="text-spotify-green text-lg">✓</span>
+                  <div className="w-6 h-6 bg-on-accent text-accent rounded-full flex items-center justify-center flex-shrink-0">
+                    <Check size={14} strokeWidth={3} />
                   </div>
                 )}
               </div>
@@ -252,42 +272,52 @@ const Settings = memo(function Settings() {
         </section>
 
         {/* Reciter Selection */}
-        <section className="bg-spotify-lightGray rounded-lg p-6 transition-all hover:shadow-xl hover:shadow-spotify-green/10 animate-slideUp">
+        <section className="bg-surface-raised border border-gray-800 rounded-2xl p-5 sm:p-6 animate-slideUp">
           <div className="flex items-center gap-3 mb-4">
-            <User className="text-spotify-green transition-transform hover:scale-110" size={24} />
-            <h2 className="text-2xl font-bold">{t('اختيار القارئ')}</h2>
+            <User className="text-accent" size={22} />
+            <h2 className="text-xl sm:text-2xl font-bold text-content">{t('اختيار القارئ')}</h2>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {reciters.map((reciter) => (
-              <button
-                key={reciter.id}
-                onClick={() => setCurrentReciter(reciter.id)}
-                className={`p-4 rounded-lg text-right transition-all duration-300 hover-lift animate-scaleIn ${
-                  currentReciter === reciter.id
-                    ? 'bg-spotify-green text-on-accent shadow-lg shadow-spotify-green/30'
-                    : 'bg-spotify-gray hover:bg-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
-                    currentReciter === reciter.id ? 'bg-white/20 scale-110' : 'bg-spotify-green/20 group-hover:scale-105'
-                  }`}>
-                    <User size={24} className={`transition-transform ${currentReciter === reciter.id ? 'text-white' : 'text-spotify-green'}`} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold arabic-text transition-colors">{reciter.name}</p>
-                    <p className="text-sm opacity-80 transition-opacity">{reciter.nameEn}</p>
-                    <p className="text-xs opacity-60 mt-1 transition-opacity">{reciter.country}</p>
-                  </div>
-                  {currentReciter === reciter.id && (
-                    <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center animate-scaleIn">
-                      <span className="text-spotify-green text-lg">✓</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {reciters.map((reciter) => {
+              const isSelected = currentReciter === reciter.id;
+              return (
+                <button
+                  key={reciter.id}
+                  type="button"
+                  onClick={() => setCurrentReciter(reciter.id)}
+                  className={`p-4 rounded-xl text-right transition-all duration-200 border ${
+                    isSelected
+                      ? 'bg-accent text-on-accent border-accent shadow-md'
+                      : 'bg-surface-overlay/60 border-gray-800 hover:border-accent/40 text-content'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-11 h-11 rounded-full flex items-center justify-center font-arabic font-bold text-lg flex-shrink-0 ${
+                      isSelected ? 'bg-on-accent/15 text-on-accent' : 'bg-accent/15 text-accent'
+                    }`}>
+                      {reciter.name.trim().charAt(0)}
                     </div>
-                  )}
-                </div>
-              </button>
-            ))}
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold arabic-text truncate">{reciter.name}</p>
+                      <p
+                        dir="ltr"
+                        className={`text-xs truncate text-right ${
+                          isSelected ? 'text-on-accent/85' : 'text-content-secondary'
+                        }`}
+                      >
+                        {reciter.nameEn}
+                      </p>
+                    </div>
+                    {isSelected && (
+                      <div className="w-6 h-6 bg-on-accent text-accent rounded-full flex items-center justify-center flex-shrink-0">
+                        <Check size={14} strokeWidth={3} />
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -532,7 +562,7 @@ const Settings = memo(function Settings() {
               <div className="flex items-start gap-3">
                 <Info className="text-spotify-green mt-0.5" size={20} />
                 <div className="text-sm text-gray-400">
-                  <p className="font-semibold text-white mb-1">{t('💡 نصيحة:')}</p>
+                  <p className="font-semibold text-content mb-1">{t('نصيحة:')}</p>
                   <p>{t('يتم حفظ النصوص والتوقيتات مؤقتاً أثناء الجلسة لتسريع التصفح، ويمكنك مسحها في أي وقت.')}</p>
                 </div>
               </div>
@@ -606,7 +636,7 @@ const Settings = memo(function Settings() {
             <div className="p-4 bg-spotify-gray rounded-lg">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 bg-spotify-green/20 rounded-full flex items-center justify-center">
-                  <span className="text-spotify-green text-lg">✓</span>
+                  <Check size={16} className="text-accent" strokeWidth={2.5} />
                 </div>
                 <p className="font-semibold">{t('لا نجمع بيانات شخصية')}</p>
               </div>
@@ -618,7 +648,7 @@ const Settings = memo(function Settings() {
             <div className="p-4 bg-spotify-gray rounded-lg">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 bg-spotify-green/20 rounded-full flex items-center justify-center">
-                  <span className="text-spotify-green text-lg">✓</span>
+                  <Check size={16} className="text-accent" strokeWidth={2.5} />
                 </div>
                 <p className="font-semibold">{t('اتصال آمن (HTTPS)')}</p>
               </div>
@@ -630,7 +660,7 @@ const Settings = memo(function Settings() {
             <div className="p-4 bg-spotify-gray rounded-lg">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 bg-spotify-green/20 rounded-full flex items-center justify-center">
-                  <span className="text-spotify-green text-lg">✓</span>
+                  <Check size={16} className="text-accent" strokeWidth={2.5} />
                 </div>
                 <p className="font-semibold">{t('بدون إعلانات')}</p>
               </div>
@@ -666,7 +696,7 @@ const Settings = memo(function Settings() {
             <div className="flex items-start gap-3">
               <Info className="text-spotify-green mt-0.5" size={20} />
               <p className="text-sm text-gray-400">
-                {t('💡 استخدم اختصارات لوحة المفاتيح للتحكم السريع بالمشغل دون استخدام الماوس')}
+                {t('استخدم اختصارات لوحة المفاتيح للتحكم السريع بالمشغل دون استخدام الماوس')}
               </p>
             </div>
           </div>
@@ -692,11 +722,11 @@ const Settings = memo(function Settings() {
               </div>
               <div className="bg-spotify-gray p-4 rounded-lg text-center">
                 <p className="text-gray-400 text-sm mb-1">{t('عدد القراء')}</p>
-                <p className="text-white font-bold text-lg">{reciters.length} {t('قارئ')}</p>
+                <p className="text-content font-bold text-lg">{reciters.length} {t('قراء')}</p>
               </div>
               <div className="bg-spotify-gray p-4 rounded-lg text-center">
                 <p className="text-gray-400 text-sm mb-1">{t('عدد السور')}</p>
-                <p className="text-white font-bold text-lg">{t('114 سورة')}</p>
+                <p className="text-content font-bold text-lg">{t('114 سورة')}</p>
               </div>
             </div>
 
@@ -723,8 +753,10 @@ const Settings = memo(function Settings() {
 
             {/* Copyright */}
             <div className="mt-6 pt-6 border-t border-gray-700 text-center">
-              <p className="text-sm text-gray-400 mb-2">
-                {t('صُنع بـ')} <span className="text-red-500">❤️</span> {t('للمسلمين في كل مكان')}
+              <p className="text-sm text-content-secondary mb-2 flex items-center justify-center gap-1.5">
+                <span>{t('صُنع بـ')}</span>
+                <Heart size={14} fill="currentColor" className="text-accent" aria-hidden="true" />
+                <span>{t('للمسلمين في كل مكان')}</span>
               </p>
               <p className="text-xs text-content-secondary">
                 {t('جميع الحقوق محفوظة © 2025 مشغل القرآن الكريم')}

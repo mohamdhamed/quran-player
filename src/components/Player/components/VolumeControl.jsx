@@ -69,8 +69,8 @@ function VolumeControl({
 
                     <div className="flex flex-col items-center gap-2 w-8">
                         {/* Volume Percentage */}
-                        <div className="flex items-center justify-center w-7 h-7 bg-spotify-green/10 rounded-lg border border-spotify-green/30">
-                            <span className="text-xs font-bold text-spotify-green">{Math.round(volume * 100)}</span>
+                        <div className="flex items-center justify-center w-7 h-7 bg-accent/15 rounded-lg border border-accent/30">
+                            <span className="text-xs font-bold text-accent">{Math.round(volume * 100)}</span>
                         </div>
 
                         {/* Volume Slider */}
@@ -80,7 +80,7 @@ function VolumeControl({
                         >
                             {/* Fill */}
                             <div
-                                className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-spotify-green via-spotify-green to-green-400 rounded-full pointer-events-none"
+                                className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-accent to-accent-hover rounded-full pointer-events-none"
                                 style={{ height: `${volume * 100}%`, transition: 'height 0.05s ease-out' }}
                             ></div>
 

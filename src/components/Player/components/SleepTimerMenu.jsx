@@ -88,17 +88,17 @@ export default function SleepTimerMenu() {
       {isOpen && (
         <div
           role="menu"
-          className="absolute bottom-12 left-0 w-56 bg-spotify-gray border border-gray-700/60 rounded-xl shadow-2xl p-2 z-50 animate-scaleIn"
+          className="absolute bottom-12 left-0 w-56 bg-surface-raised border border-gray-700/60 rounded-xl shadow-2xl p-2 z-50 animate-scaleIn"
         >
           <div className="flex items-center justify-between px-2 py-1.5 mb-1 border-b border-gray-700/50">
-            <span className="text-sm font-bold text-white">{t('مؤقت النوم')}</span>
+            <span className="text-sm font-bold text-content">{t('مؤقت النوم')}</span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-gray-400 hover:text-white"
+              className="text-content-secondary hover:text-content p-1 rounded-md"
               aria-label={t('إغلاق')}
             >
-              <X size={14} />
+              <X size={15} />
             </button>
           </div>
 
@@ -112,7 +112,7 @@ export default function SleepTimerMenu() {
                   setSleepTimerMinutes(mins);
                   setIsOpen(false);
                 }}
-                className="w-full text-start px-3 py-2 rounded-lg text-sm text-gray-200 hover:bg-spotify-green/20 hover:text-spotify-green transition-colors"
+                className="w-full text-start px-3 py-2 rounded-lg text-sm text-content hover:bg-accent/15 hover:text-accent transition-colors"
               >
                 {mins} {t('دقيقة')}
               </button>
@@ -127,8 +127,8 @@ export default function SleepTimerMenu() {
               }}
               className={`w-full text-start px-3 py-2 rounded-lg text-sm transition-colors ${
                 sleepTimerMode === 'end_of_surah'
-                  ? 'bg-spotify-green/20 text-spotify-green font-semibold'
-                  : 'text-gray-200 hover:bg-spotify-green/20 hover:text-spotify-green'
+                  ? 'bg-accent/15 text-accent font-semibold'
+                  : 'text-content hover:bg-accent/15 hover:text-accent'
               }`}
             >
               {t('نهاية السورة الحالية')}
