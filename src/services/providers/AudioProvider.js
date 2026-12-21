@@ -7,6 +7,7 @@
 
 import {
     RECITERS,
+    hasReciter,
     getReciter,
     getTimingReadId,
     getAudioUrl as buildAudioUrl,
@@ -46,9 +47,10 @@ export class AudioProvider {
         const reciter = getReciter(reciterId);
 
         return {
-            id: reciterId in RECITERS ? reciterId : null,
+            id: hasReciter(reciterId) ? reciterId : null,
             name: reciter.name,
             nameEn: reciter.nameEn,
+            rewaya: reciter.rewaya || 'حفص عن عاصم',
             readId: getTimingReadId(reciterId)
         };
     }

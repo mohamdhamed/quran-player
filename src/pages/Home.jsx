@@ -2,7 +2,8 @@ import { useMemo, memo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, Pause, Search, BookOpen, Sun, Moon, Sparkles, ChevronLeft } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
-import { getAllReciters, getReciter } from '../services/reciterRegistry';
+import { useRecitersStore } from '../store/recitersStore';
+import { getQuickAccessReciters, getReciter } from '../services/reciterRegistry';
 import WaveAnimation from '../components/UI/WaveAnimation';
 import BrandLogo from '../components/UI/BrandLogo';
 import surahsData from '../data/surahs.json';
@@ -170,9 +171,13 @@ export default function Home() {
   const togglePlay = usePlayerStore((state) => state.togglePlay);
   const setCurrentReciter = usePlayerStore((state) => state.setCurrentReciter);
 
+  const pinnedIds = useRecitersStore((state) => state.pinnedIds);
   const currentSurahNumber = currentSurah?.number;
   const activeReciter = useMemo(() => getReciter(currentReciter), [currentReciter]);
-  const reciters = useMemo(() => getAllReciters(), []);
+  const reciters = useMemo(
+    () => getQuickAccessReciters(pinnedIds, currentReciter),
+    [pinnedIds, currentReciter]
+  );
   const { greeting, featured } = useMemo(() => getGreetingAndWird(), []);
 
   const stableRecentlyPlayed = useMemo(() => {
@@ -414,11 +419,25 @@ export default function Home() {
       {/* القراء */}
       <section>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 className="text-xl md:text-2xl font-bold text-content">{t('القراء')}</h2>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-surface-raised border border-gray-800 text-content-secondary">
-            <span>{t('القارئ الحالي')}:</span>
-            <span className="text-accent font-semibold">{activeReciterLabel}</span>
-          </span>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-xl md:text-2xl font-bold text-content">{t('القراء')}</h2>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-surface-raised border border-gray-800 text-content-secondary">
+              <span>{t('القارئ الحالي')}:</span>
+              <span className="text-accent font-semibold">{activeReciterLabel}</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/reciters')}
+            className="text-sm text-accent hover:text-accent-hover flex items-center gap-1 font-medium transition-colors flex-shrink-0"
+          >
+            <span>{t('مكتبة كل القراء (277+)')}</span>
+            <ChevronLeft
+              size={16}
+              className={language === 'en' ? 'rotate-180' : ''}
+              aria-hidden="true"
+            />
+          </button>
         </div>
 
         <div className="flex gap-3 overflow-x-auto pb-2.5 -mx-1 px-1 subtle-scrollbar">

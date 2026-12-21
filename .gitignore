@@ -25,3 +25,8 @@ dist-ssr
 
 # Gradle build logs
 build_log.txt
+
+# Tauri Rust build artifacts
+src-tauri/target
+src-tauri/gen
+

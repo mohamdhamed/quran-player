@@ -1,17 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
-import { User, ChevronDown } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { User, ChevronDown, Users } from 'lucide-react';
 import { usePlayerStore } from '../../store/playerStore';
-import quranService from '../../services/QuranService';
+import { useRecitersStore } from '../../store/recitersStore';
+import { getQuickAccessReciters, getReciter } from '../../services/reciterRegistry';
 import { useTranslation } from '../../i18n';
 
 export default function ReciterSelector() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const currentReciter = usePlayerStore((state) => state.currentReciter);
   const setCurrentReciter = usePlayerStore((state) => state.setCurrentReciter);
+  const pinnedIds = useRecitersStore((state) => state.pinnedIds);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
-  const reciters = quranService.getReciters();
-  const selectedReciter = quranService.getReciterById(currentReciter);
+  const reciters = getQuickAccessReciters(pinnedIds, currentReciter);
+  const selectedReciter = getReciter(currentReciter);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -61,28 +65,41 @@ export default function ReciterSelector() {
         <div
           role="listbox"
           aria-label={t('اختيار القارئ')}
-          className="absolute bottom-full left-0 mb-2 w-64 bg-surface-raised border border-gray-700/70 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto custom-scrollbar"
+          className="absolute bottom-full left-0 mb-2 w-64 bg-surface-raised border border-gray-700/70 rounded-xl shadow-2xl z-50 overflow-hidden"
         >
-          {reciters.map((reciter) => {
-            const isSelected = currentReciter === reciter.id;
-            return (
-              <button
-                key={reciter.id}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => handleSelect(reciter.id)}
-                className={`w-full p-3 text-right hover:bg-surface-overlay transition-colors first:rounded-t-xl last:rounded-b-xl ${
-                  isSelected ? 'bg-accent/15 border-r-2 border-accent' : ''
-                }`}
-              >
-                <p className={`font-semibold arabic-text text-sm ${isSelected ? 'text-accent' : 'text-content'}`}>
-                  {reciter.name}
-                </p>
-                <p className="text-xs text-content-secondary">{reciter.nameEn}</p>
-              </button>
-            );
-          })}
+          <div className="max-h-72 overflow-y-auto subtle-scrollbar">
+            {reciters.map((reciter) => {
+              const isSelected = currentReciter === reciter.id;
+              return (
+                <button
+                  key={reciter.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => handleSelect(reciter.id)}
+                  className={`w-full p-3 text-right hover:bg-surface-overlay transition-colors ${
+                    isSelected ? 'bg-accent/15 border-r-2 border-accent' : ''
+                  }`}
+                >
+                  <p className={`font-semibold arabic-text text-sm ${isSelected ? 'text-accent' : 'text-content'}`}>
+                    {reciter.name}
+                  </p>
+                  <p className="text-xs text-content-secondary truncate">{reciter.nameEn}</p>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setIsOpen(false);
+              navigate('/reciters');
+            }}
+            className="w-full px-3 py-2.5 border-t border-gray-700/60 bg-surface-overlay/70 hover:bg-accent/15 text-accent text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <Users size={14} />
+            <span>{t('تصفح كل القراء (277+)')}</span>
+          </button>
         </div>
       )}
     </div>

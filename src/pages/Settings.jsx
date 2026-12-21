@@ -1,8 +1,10 @@
 import { useMemo, memo, useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Volume2,
   Gauge,
   User,
+  Users,
   Download,
   Upload,
   Wifi,
@@ -23,10 +25,11 @@ import {
 } from 'lucide-react';
 import { usePlayerStore } from '../store/playerStore';
 import { useOfflineStore } from '../store/offlineStore';
+import { useRecitersStore } from '../store/recitersStore';
 import quranService from '../services/QuranService';
 import { dropLegacyAudioCache } from '../services/audioCacheCleanup';
 import { getStorageEstimate, formatBytes } from '../services/offlineStorage';
-import { getReciter } from '../services/reciterRegistry';
+import { getQuickAccessReciters, getReciter } from '../services/reciterRegistry';
 import { createBackupPayload, parseBackupPayload } from '../utils/backupData';
 import surahsData from '../data/surahs.json';
 import { KEYBOARD_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
@@ -43,7 +46,9 @@ const SPEEDS = [
 
 const Settings = memo(function Settings() {
   const { t, language } = useTranslation();
+  const navigate = useNavigate();
   const currentReciter = usePlayerStore((state) => state.currentReciter);
+  const pinnedIds = useRecitersStore((state) => state.pinnedIds);
   const setCurrentReciter = usePlayerStore((state) => state.setCurrentReciter);
   const volume = usePlayerStore((state) => state.volume);
   const setVolume = usePlayerStore((state) => state.setVolume);
@@ -90,7 +95,10 @@ const Settings = memo(function Settings() {
     };
   }, [downloadedMap]);
 
-  const reciters = useMemo(() => quranService.getReciters(), []);
+  const reciters = useMemo(
+    () => getQuickAccessReciters(pinnedIds, currentReciter),
+    [pinnedIds, currentReciter]
+  );
   const activeReciterObj = useMemo(() => getReciter(currentReciter), [currentReciter]);
   const activeReciterLabel = language === 'en' ? activeReciterObj.nameEn : activeReciterObj.name;
 
@@ -420,7 +428,24 @@ const Settings = memo(function Settings() {
 
       {/* تفاصيل: اختيار القارئ */}
       {activeCategory === 'reciter' && (
-        <section className="bg-surface-raised border border-gray-800 rounded-2xl p-5 sm:p-6 animate-fadeIn">
+        <section className="bg-surface-raised border border-gray-800 rounded-2xl p-5 sm:p-6 space-y-5 animate-fadeIn">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-accent/10 border border-accent/25">
+            <div className="min-w-0">
+              <p className="font-bold text-content">{t('مكتبة كل القراء (277+)')}</p>
+              <p className="text-xs text-content-secondary mt-0.5">
+                {t('ابحث وثبّت أي قارئ من فهرس mp3quran.net الكامل بتوقيتات دقيقة')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/reciters')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold transition-colors flex-shrink-0"
+            >
+              <Users size={16} />
+              <span>{t('فتح المكتبة')}</span>
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {reciters.map((reciter) => {
               const isSelected = currentReciter === reciter.id;

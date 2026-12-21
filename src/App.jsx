@@ -14,6 +14,7 @@ const Favorites = lazy(() => import('./pages/Favorites'));
 const Playlists = lazy(() => import('./pages/Playlists'));
 const Settings = lazy(() => import('./pages/Settings'));
 const SmartSearch = lazy(() => import('./pages/SmartSearch'));
+const Reciters = lazy(() => import('./pages/Reciters'));
 // شاشة تشخيص الصوت - مش في القوايم، بتتفتح بالرابط لما فيه مشكلة
 const Diagnostics = lazy(() => import('./pages/Diagnostics'));
 import { Menu, X, Settings as SettingsIcon } from 'lucide-react';
@@ -23,6 +24,7 @@ import { useMediaSession } from './hooks/useMediaSession';
 import { useTheme } from './hooks/useTheme';
 import { useLanguage, useTranslation } from './i18n';
 import { useOfflineStore } from './store/offlineStore';
+import { useRecitersStore } from './store/recitersStore';
 
 // Map routes to page IDs for navigation state
 const routeToPage = {
@@ -31,6 +33,7 @@ const routeToPage = {
   '/favorites': 'favorites',
   '/playlists': 'playlists',
   '/search': 'smartsearch',
+  '/reciters': 'reciters',
   '/settings': 'settings'
 };
 
@@ -40,6 +43,7 @@ const pageToRoute = {
   'favorites': '/favorites',
   'playlists': '/playlists',
   'smartsearch': '/search',
+  'reciters': '/reciters',
   'settings': '/settings'
 };
 
@@ -72,9 +76,10 @@ function App() {
   useTheme();
   useLanguage();
 
-  // تحميل فهرس السور المحفوظة أوفلاين من IndexedDB مرة واحدة
+  // تحميل فهرس السور المحفوظة أوفلاين + القراء الديناميكيين مرة واحدة
   useEffect(() => {
     useOfflineStore.getState().hydrate();
+    useRecitersStore.getState().hydrate();
   }, []);
 
   // Get current page from URL
@@ -156,6 +161,7 @@ function App() {
               <Route path="/favorites" element={<Favorites />} />
               <Route path="/playlists" element={<Playlists />} />
               <Route path="/search" element={<SmartSearch />} />
+              <Route path="/reciters" element={<Reciters />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/diag" element={<Diagnostics />} />
               {/* Fallback to Home */}
